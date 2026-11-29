@@ -386,8 +386,6 @@
     var thumb = link.querySelector("img");
     img.src = link.getAttribute("href");
     img.alt = thumb ? thumb.alt : "";
-    var cap = link.querySelector(".wg-slide__cap, .wg-card__title");
-    caption.textContent = cap ? cap.textContent.trim() : "";
     counter.textContent = (current + 1) + " / " + links.length;
   }
 
