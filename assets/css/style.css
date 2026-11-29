@@ -1883,3 +1883,25 @@ a[href^="tel:"],
   .hero-actions { flex-wrap: wrap; }
   .hero-actions .btn--icon { flex: none; }
 }
+
+/* Fix left edge alignment: hero and sections must share same grid */
+.hero .container,
+.hero-foot .container,
+.section .container,
+.header .container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 28px !important;
+  padding-right: 28px !important;
+  box-sizing: border-box;
+}
+@media (max-width: 720px) {
+  .hero .container,
+  .hero-foot .container,
+  .section .container,
+  .header .container {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+}
