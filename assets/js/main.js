@@ -181,6 +181,7 @@
     ".section-head",
     ".services-grid",
     ".catalog-grid",
+    ".need-grid",
     ".promo-inner",
     ".steps",
     ".prices-head, .price-table-wrap",
