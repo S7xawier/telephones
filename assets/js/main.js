@@ -260,3 +260,37 @@
   var year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
 })();
+
+// Compact need modals
+(function(){
+  var cards = document.querySelectorAll('.need-compact');
+  var modals = document.querySelectorAll('.need-modal');
+  function openModal(id){
+    var dlg = document.getElementById('modal-'+id);
+    if(dlg && dlg.showModal) dlg.showModal();
+    else if(dlg) dlg.setAttribute('open','');
+    document.body.style.overflow='hidden';
+  }
+  function closeModal(dlg){
+    if(dlg.close) dlg.close();
+    else dlg.removeAttribute('open');
+    document.body.style.overflow='';
+  }
+  cards.forEach(function(card){
+    card.addEventListener('click', function(){ openModal(card.getAttribute('data-modal')); });
+    card.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' ') { e.preventDefault(); openModal(card.getAttribute('data-modal')); }});
+    card.setAttribute('tabindex','0');
+    card.setAttribute('role','button');
+  });
+  modals.forEach(function(dlg){
+    var closeBtn = dlg.querySelector('.need-modal__close');
+    if(closeBtn) closeBtn.addEventListener('click', function(){ closeModal(dlg); });
+    dlg.addEventListener('click', function(e){
+      var rect = dlg.getBoundingClientRect();
+      if(e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom){
+        closeModal(dlg);
+      }
+    });
+    dlg.addEventListener('close', function(){ document.body.style.overflow=''; });
+  });
+})();
