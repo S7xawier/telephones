@@ -2,9 +2,6 @@
 (function () {
   "use strict";
 
-  var PHONE_PETUSHKI = "79646990016";
-  var PHONE_POKROV = "79056180414";
-
   /* ---------- Шапка: тень при прокрутке ---------- */
   var header = document.querySelector(".site-header");
   function onScroll() {
@@ -88,7 +85,7 @@
     });
   });
 
-  /* ---------- Форма: валидация и отправка в WhatsApp ---------- */
+  /* ---------- Форма: валидация и отправка заявки на почту ---------- */
   var form = document.getElementById("request-form");
   var status = document.getElementById("formStatus");
 
@@ -157,22 +154,46 @@
         "Интересует: " + (comment || "памятник из гранита") + ".\n" +
         "Телефон: +" + phoneFormatted;
 
-      var target = place === "pokrov" ? PHONE_POKROV : PHONE_PETUSHKI;
-      var url = "https://wa.me/" + target + "?text=" + encodeURIComponent(text);
+      /* Заявка приходит на почту мастерской через сервис formsubmit.co.
+         Первое письмо после подключения нужно подтвердить — оно придёт на этот адрес. */
+      var endpoint = "https://formsubmit.co/ajax/Ravrilov.mixail2015@mail.ru";
+      var submitBtn = form.querySelector('button[type="submit"]');
 
       if (status) {
-        status.textContent = "Открываем WhatsApp… Если окно не открылось, позвоните: " +
-          (place === "pokrov" ? "+7 (905) 618-04-14" : "+7 (964) 699-00-16");
+        status.textContent = "Отправляем заявку…";
         status.className = "form-status is-visible";
       }
+      if (submitBtn) submitBtn.disabled = true;
 
-      var opened = window.open(url, "_blank");
-      if (opened) {
-        opened.opener = null;
-      } else {
-        // Браузер заблокировал всплывающее окно — открываем в текущей вкладке.
-        window.location.href = url;
-      }
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          name: name,
+          phone: "+" + phoneFormatted,
+          message: text,
+          place: placeLabel,
+          _subject: "Заявка с сайта ГраалЬ — " + name,
+          _template: "table"
+        })
+      }).then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      }).then(function () {
+        if (status) {
+          status.textContent = "Спасибо! Заявка отправлена — перезвоним в рабочее время.";
+          status.className = "form-status is-visible";
+        }
+        form.reset();
+      }).catch(function () {
+        if (status) {
+          status.textContent = "Не удалось отправить заявку. Позвоните: +7 (964) 699-00-16 " +
+            "или напишите на Ravrilov.mixail2015@mail.ru.";
+          status.className = "form-status is-visible is-error";
+        }
+      }).then(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
     });
   }
 
@@ -182,9 +203,10 @@
     ".services-grid",
     ".catalog-grid",
     ".need-grid",
+    ".gallery-grid",
+    ".gallery-foot",
     ".promo-inner",
     ".steps",
-    ".prices-head, .price-table-wrap",
     ".faq-grid",
     ".contact-grid",
     ".contacts-map",
@@ -207,13 +229,18 @@
       src: "https://yandex.ru/map-widget/v1/?ll=39.1689%2C55.9200&z=16&pt=39.1689%2C55.9200%2Cpm2rdm&l=map",
       caption: "Покров, ул. 3-го Интернационала, д.\u00a064В — гаражи напротив старого кладбища",
       href: "https://yandex.ru/maps/?text=%D0%9F%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%2C%20%D1%83%D0%BB.%203-%D0%B3%D0%BE%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D0%B0%2064%D0%92"
+    },
+    ceh: {
+      src: "https://yandex.ru/map-widget/v1/?ll=39.4325%2C55.9391&z=16&pt=39.4325%2C55.9391%2Cpm2rdm&l=map",
+      caption: "Петушки, ул. Ленковой, д.\u00a046 — производственный цех",
+      href: "https://yandex.ru/maps/?text=%D0%9F%D0%B5%D1%82%D1%83%D1%88%D0%BA%D0%B8%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9B%D0%B5%D0%BD%D0%BA%D0%BE%D0%B2%D0%BE%D0%B9%2C%2046"
     }
   };
   function setMap(key) {
     var cfg = MAPS[key];
     if (!cfg || !mapFrame) return;
     if (mapFrame.getAttribute("src") !== cfg.src) mapFrame.setAttribute("src", cfg.src);
-    if (mapCaption) mapCaption.innerHTML = key === "petushki" ? "Петушки, ул. Ленина, д.&nbsp;9" : "Покров, ул. 3-го Интернационала, д.&nbsp;64В — гаражи напротив старого кладбища";
+    if (mapCaption) mapCaption.innerHTML = cfg.caption;
     if (mapLink) mapLink.setAttribute("href", cfg.href);
     mapTabs.forEach(function (b) {
       var active = b.getAttribute("data-map") === key;
@@ -228,8 +255,9 @@
   Array.prototype.forEach.call(document.querySelectorAll(".contact-card a[href*='yandex.ru/maps']"), function (a) {
     a.addEventListener("click", function () {
       var href = a.getAttribute("href") || "";
-      if (href.indexOf("Петушки") !== -1) setMap("petushki");
+      if (href.indexOf("%D0%9B%D0%B5%D0%BD%D0%BA%D0%BE%D0%B2%D0%BE%D0%B9") !== -1) setMap("ceh");
       else if (href.indexOf("Покров") !== -1) setMap("pokrov");
+      else if (href.indexOf("Петушки") !== -1) setMap("petushki");
     });
   });
 
@@ -293,4 +321,88 @@
     });
     dlg.addEventListener('close', function(){ document.body.style.overflow=''; });
   });
+})();
+
+/* Gallery lightbox: аккуратный просмотр работ */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".gallery-shot a"));
+  if (!links.length) return;
+
+  var box = document.createElement("div");
+  box.className = "lightbox";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Просмотр работы");
+  box.innerHTML =
+    '<button class="lightbox__close" type="button" aria-label="Закрыть">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>' +
+    "</button>" +
+    '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Предыдущая работа">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>' +
+    "</button>" +
+    '<figure class="lightbox__figure"><img class="lightbox__img" src="" alt=""></figure>' +
+    '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Следующая работа">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>' +
+    "</button>" +
+    '<p class="lightbox__counter" aria-live="polite"></p>';
+  document.body.appendChild(box);
+
+  var img = box.querySelector(".lightbox__img");
+  var counter = box.querySelector(".lightbox__counter");
+  var current = 0;
+  var lastFocus = null;
+
+  function show(index) {
+    current = (index + links.length) % links.length;
+    var link = links[current];
+    img.src = link.getAttribute("href");
+    img.alt = link.querySelector("img") ? link.querySelector("img").alt : "";
+    counter.textContent = (current + 1) + " / " + links.length;
+  }
+
+  function open(index) {
+    lastFocus = document.activeElement;
+    show(index);
+    box.classList.add("is-open");
+    document.body.classList.add("is-locked");
+    box.querySelector(".lightbox__close").focus();
+  }
+
+  function close() {
+    box.classList.remove("is-open");
+    document.body.classList.remove("is-locked");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  links.forEach(function (link, i) {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      open(i);
+    });
+  });
+
+  box.querySelector(".lightbox__close").addEventListener("click", close);
+  box.querySelector(".lightbox__nav--prev").addEventListener("click", function () { show(current - 1); });
+  box.querySelector(".lightbox__nav--next").addEventListener("click", function () { show(current + 1); });
+
+  box.addEventListener("click", function (e) {
+    if (e.target === box || e.target.classList.contains("lightbox__figure")) close();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (!box.classList.contains("is-open")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+
+  // свайп на телефоне
+  var startX = null;
+  box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+    startX = null;
+  }, { passive: true });
 })();
