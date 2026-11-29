@@ -23,7 +23,10 @@ jobs:
           server-dir: graal33/public_html/
           exclude: |
             **/.git*
+            **/.git*/**
             **/.github/**
+            .ftp-deploy-sync-state
+            **/.ftp-deploy-sync-state
             **/README.md
             **/.arena/**
             **/node_modules/**
