@@ -322,3 +322,87 @@
     dlg.addEventListener('close', function(){ document.body.style.overflow=''; });
   });
 })();
+
+/* Gallery lightbox: аккуратный просмотр работ */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".gallery-shot a"));
+  if (!links.length) return;
+
+  var box = document.createElement("div");
+  box.className = "lightbox";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Просмотр работы");
+  box.innerHTML =
+    '<button class="lightbox__close" type="button" aria-label="Закрыть">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>' +
+    "</button>" +
+    '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Предыдущая работа">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>' +
+    "</button>" +
+    '<figure class="lightbox__figure"><img class="lightbox__img" src="" alt=""></figure>' +
+    '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Следующая работа">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>' +
+    "</button>" +
+    '<p class="lightbox__counter" aria-live="polite"></p>';
+  document.body.appendChild(box);
+
+  var img = box.querySelector(".lightbox__img");
+  var counter = box.querySelector(".lightbox__counter");
+  var current = 0;
+  var lastFocus = null;
+
+  function show(index) {
+    current = (index + links.length) % links.length;
+    var link = links[current];
+    img.src = link.getAttribute("href");
+    img.alt = link.querySelector("img") ? link.querySelector("img").alt : "";
+    counter.textContent = (current + 1) + " / " + links.length;
+  }
+
+  function open(index) {
+    lastFocus = document.activeElement;
+    show(index);
+    box.classList.add("is-open");
+    document.body.classList.add("is-locked");
+    box.querySelector(".lightbox__close").focus();
+  }
+
+  function close() {
+    box.classList.remove("is-open");
+    document.body.classList.remove("is-locked");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  links.forEach(function (link, i) {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      open(i);
+    });
+  });
+
+  box.querySelector(".lightbox__close").addEventListener("click", close);
+  box.querySelector(".lightbox__nav--prev").addEventListener("click", function () { show(current - 1); });
+  box.querySelector(".lightbox__nav--next").addEventListener("click", function () { show(current + 1); });
+
+  box.addEventListener("click", function (e) {
+    if (e.target === box || e.target.classList.contains("lightbox__figure")) close();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (!box.classList.contains("is-open")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  });
+
+  // свайп на телефоне
+  var startX = null;
+  box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+    startX = null;
+  }, { passive: true });
+})();
