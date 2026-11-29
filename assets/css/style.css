@@ -1847,3 +1847,40 @@ a[href^="tel:"],
   .need-grid--compact { grid-template-columns: 1fr; }
   .need-modal__grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* social unified */
+.header-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+}
+.header-social__link {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  background: var(--paper);
+  transition: all 0.2s var(--ease);
+}
+.header-social__link:hover {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.header-social__link .icon { width: 15px; height: 15px; }
+.btn--icon {
+  width: 44px; padding: 0; justify-content: center;
+  border-radius: 3px;
+}
+.contact-sep-sm { color: var(--muted); margin: 0 4px; font-size: 12px; }
+.mobile-bar { gap: 6px; }
+.mobile-bar .mobile-wa { flex: 1; }
+@media (max-width: 960px) {
+  .header-social { display: none; }
+}
+@media (max-width: 560px) {
+  .hero-actions { flex-wrap: wrap; }
+  .hero-actions .btn--icon { flex: none; }
+}
