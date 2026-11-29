@@ -203,8 +203,9 @@
     ".services-grid",
     ".catalog-grid",
     ".need-grid",
-    ".gallery-grid",
-    ".gallery-foot",
+    ".workgallery",
+    ".works-toolbar",
+    ".wg-grid",
     ".promo-inner",
     ".steps",
     ".faq-grid",
@@ -323,44 +324,75 @@
   });
 })();
 
-/* Gallery lightbox: аккуратный просмотр работ */
+/* ---------- Лайтбокс: один экземпляр на страницу ---------- */
 (function () {
-  var links = Array.prototype.slice.call(document.querySelectorAll(".gallery-shot a"));
-  if (!links.length) return;
+  var box = null, img, caption, counter, links = [], current = 0, lastFocus = null;
 
-  var box = document.createElement("div");
-  box.className = "lightbox";
-  box.setAttribute("role", "dialog");
-  box.setAttribute("aria-modal", "true");
-  box.setAttribute("aria-label", "Просмотр работы");
-  box.innerHTML =
-    '<button class="lightbox__close" type="button" aria-label="Закрыть">' +
-      '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>' +
-    "</button>" +
-    '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Предыдущая работа">' +
-      '<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>' +
-    "</button>" +
-    '<figure class="lightbox__figure"><img class="lightbox__img" src="" alt=""></figure>' +
-    '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Следующая работа">' +
-      '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>' +
-    "</button>" +
-    '<p class="lightbox__counter" aria-live="polite"></p>';
-  document.body.appendChild(box);
+  function ensure() {
+    if (box) return;
+    box = document.createElement("div");
+    box.className = "lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Просмотр работы");
+    box.innerHTML =
+      '<button class="lightbox__close" type="button" aria-label="Закрыть">' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>' +
+      "</button>" +
+      '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Предыдущая работа">' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>' +
+      "</button>" +
+      '<figure class="lightbox__figure"><img class="lightbox__img" alt=""></figure>' +
+      '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Следующая работа">' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>' +
+      "</button>" +
+      '<p class="lightbox__caption" aria-live="polite"></p>' +
+      '<p class="lightbox__counter" aria-live="polite"></p>';
+    document.body.appendChild(box);
 
-  var img = box.querySelector(".lightbox__img");
-  var counter = box.querySelector(".lightbox__counter");
-  var current = 0;
-  var lastFocus = null;
+    img = box.querySelector(".lightbox__img");
+    caption = box.querySelector(".lightbox__caption");
+    counter = box.querySelector(".lightbox__counter");
+
+    box.querySelector(".lightbox__close").addEventListener("click", close);
+    box.querySelector(".lightbox__nav--prev").addEventListener("click", function () { show(current - 1); });
+    box.querySelector(".lightbox__nav--next").addEventListener("click", function () { show(current + 1); });
+
+    box.addEventListener("click", function (e) {
+      if (e.target === box || e.target.classList.contains("lightbox__figure")) close();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!box.classList.contains("is-open")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") show(current - 1);
+      if (e.key === "ArrowRight") show(current + 1);
+    });
+
+    var startX = null;
+    box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+      startX = null;
+    }, { passive: true });
+  }
 
   function show(index) {
+    if (!links.length) return;
     current = (index + links.length) % links.length;
     var link = links[current];
+    var thumb = link.querySelector("img");
     img.src = link.getAttribute("href");
-    img.alt = link.querySelector("img") ? link.querySelector("img").alt : "";
+    img.alt = thumb ? thumb.alt : "";
+    var cap = link.querySelector(".wg-slide__cap, .wg-card__title");
+    caption.textContent = cap ? cap.textContent.trim() : "";
     counter.textContent = (current + 1) + " / " + links.length;
   }
 
   function open(index) {
+    ensure();
     lastFocus = document.activeElement;
     show(index);
     box.classList.add("is-open");
@@ -369,40 +401,157 @@
   }
 
   function close() {
+    if (!box) return;
     box.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  links.forEach(function (link, i) {
-    link.addEventListener("click", function (e) {
-      e.preventDefault();
-      open(i);
+  /* Привязывает лайтбокс к текущему набору ссылок (вызывать после смены фильтра) */
+  window.bindLightbox = function (selector) {
+    ensure();
+    links = Array.prototype.slice.call(document.querySelectorAll(selector));
+    links.forEach(function (link, i) {
+      if (link.dataset.lbBound) return;
+      link.dataset.lbBound = "1";
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        open(links.indexOf(link));
+      });
+    });
+    if (box.classList.contains("is-open") && current >= links.length) show(0);
+    return { count: links.length };
+  };
+})();
+
+/* ---------- Карусель работ на главной ---------- */
+(function () {
+  var root = document.querySelector("[data-workgallery]");
+  if (!root) return;
+
+  var track = root.querySelector("[data-wg-track]");
+  var prev = root.querySelector("[data-wg-prev]");
+  var next = root.querySelector("[data-wg-next]");
+  var bar = root.querySelector("[data-wg-progress]");
+  var filters = Array.prototype.slice.call(root.querySelectorAll(".wg-filter"));
+  var allSlides = Array.prototype.slice.call(root.querySelectorAll(".wg-slide"));
+  var LINK_SEL = "[data-workgallery] .wg-slide:not([hidden]) .wg-slide__link";
+
+  function step() {
+    var slide = track.querySelector(".wg-slide:not([hidden])");
+    if (!slide) return 0;
+    var gap = parseFloat(getComputedStyle(track).columnGap || 16) || 16;
+    return slide.getBoundingClientRect().width + gap;
+  }
+
+  function update() {
+    var max = track.scrollWidth - track.clientWidth;
+    var ratio = max > 0 ? track.scrollLeft / max : 0;
+    if (bar) bar.style.width = (max > 0 ? 14 + ratio * 86 : 100) + "%";
+    if (prev) prev.disabled = track.scrollLeft <= 2;
+    if (next) next.disabled = track.scrollLeft >= max - 2;
+    root.classList.toggle("is-start", track.scrollLeft <= 2);
+    root.classList.toggle("is-end", track.scrollLeft >= max - 2);
+  }
+
+  function go(dir) { track.scrollBy({ left: dir * step(), behavior: "smooth" }); }
+
+  if (prev) prev.addEventListener("click", function () { go(-1); });
+  if (next) next.addEventListener("click", function () { go(1); });
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+
+  filters.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var value = btn.getAttribute("data-filter");
+      filters.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      allSlides.forEach(function (slide) {
+        var match = value === "all" || slide.getAttribute("data-cat") === value;
+        slide.hidden = !match;
+      });
+      track.scrollTo({ left: 0 });
+      window.bindLightbox(LINK_SEL);
+      window.setTimeout(update, 60);
     });
   });
 
-  box.querySelector(".lightbox__close").addEventListener("click", close);
-  box.querySelector(".lightbox__nav--prev").addEventListener("click", function () { show(current - 1); });
-  box.querySelector(".lightbox__nav--next").addEventListener("click", function () { show(current + 1); });
+  // перетаскивание мышью
+  var down = false, startX = 0, startScroll = 0, moved = false;
+  track.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) return;
+    down = true; moved = false; startX = e.pageX; startScroll = track.scrollLeft;
+  });
+  window.addEventListener("mousemove", function (e) {
+    if (!down) return;
+    var dx = e.pageX - startX;
+    if (Math.abs(dx) > 4 && !moved) {
+      moved = true;
+      track.classList.add("is-dragging");
+    }
+    if (moved) track.scrollLeft = startScroll - dx;
+  });
+  window.addEventListener("mouseup", function () {
+    down = false; track.classList.remove("is-dragging");
+  });
+  track.addEventListener("click", function (e) {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+  }, true);
 
-  box.addEventListener("click", function (e) {
-    if (e.target === box || e.target.classList.contains("lightbox__figure")) close();
+  window.bindLightbox(LINK_SEL);
+  update();
+})();
+
+/* ---------- Каталог работ (gallery.html) ---------- */
+(function () {
+  var grid = document.querySelector("[data-wg-grid]");
+  if (!grid) return;
+
+  var filters = Array.prototype.slice.call(document.querySelectorAll(".wg-filter"));
+  var cards = Array.prototype.slice.call(grid.querySelectorAll(".wg-card"));
+  var empty = document.querySelector("[data-wg-empty]");
+  var counter = document.querySelector("[data-wg-count]");
+  var heading = document.querySelector("[data-wg-heading]");
+  var LINK_SEL = "[data-wg-grid] .wg-card:not([hidden]) .wg-card__link";
+
+  function apply(value, pushUrl) {
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = value === "all" || card.getAttribute("data-cat") === value;
+      card.hidden = !match;
+      if (match) shown++;
+    });
+    if (counter) counter.textContent = shown;
+    if (heading) {
+      var activeBtn = filters.filter(function (b) { return b.getAttribute("data-filter") === value; })[0];
+      var label = activeBtn ? (activeBtn.getAttribute("data-label") || activeBtn.firstChild.nodeValue.trim()) : "Все работы";
+      heading.textContent = label;
+    }
+    if (empty) empty.hidden = shown !== 0;
+    window.bindLightbox(LINK_SEL);
+    if (pushUrl) {
+      var url = new URL(window.location.href);
+      if (value === "all") url.searchParams.delete("cat");
+      else url.searchParams.set("cat", value);
+      window.history.replaceState(null, "", url);
+    }
+  }
+
+  filters.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      filters.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      apply(btn.getAttribute("data-filter"), true);
+    });
   });
 
-  document.addEventListener("keydown", function (e) {
-    if (!box.classList.contains("is-open")) return;
-    if (e.key === "Escape") close();
-    if (e.key === "ArrowLeft") show(current - 1);
-    if (e.key === "ArrowRight") show(current + 1);
-  });
-
-  // свайп на телефоне
-  var startX = null;
-  box.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener("touchend", function (e) {
-    if (startX === null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
-    startX = null;
-  }, { passive: true });
+  var initial = new URLSearchParams(window.location.search).get("cat");
+  var target = initial && filters.filter(function (b) { return b.getAttribute("data-filter") === initial; })[0];
+  if (target) target.click(); else apply("all", false);
 })();
