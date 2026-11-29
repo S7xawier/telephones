@@ -188,8 +188,7 @@
     ".contact-grid",
     ".contacts-map",
     ".reviews-head",
-    ".reviews-grid",
-    ".works-grid"
+    ".reviews-grid"
   ].join(", ");
 
   /* ---------- Яндекс Карта: переключение адресов ---------- */
