@@ -2217,6 +2217,7 @@ a[href^="tel:"],
 }
 .wg-foot p { font-size: 14.5px; line-height: 1.6; color: var(--muted); max-width: 52ch; }
 .wg-foot .btn { flex: none; }
+.wg-foot--center { justify-content: center; }
 
 @media (max-width: 1100px) {
   .wg-viewport { --wg-cols: 3; }
@@ -2225,7 +2226,7 @@ a[href^="tel:"],
   .wg-viewport { --wg-cols: 2; }
 }
 @media (max-width: 720px) {
-  .workgallery .wg-filters { top: calc(var(--header-h) + 4px); }
+  .workgallery .wg-filters { position: static; }
   .wg-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
   .wg-filters::-webkit-scrollbar { display: none; }
   .wg-filter { flex: none; padding: 8px 14px; font-size: 13px; }
