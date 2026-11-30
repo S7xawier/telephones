@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/fonts/cormorant-garamond-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/clean/hero.jpg" as="image">
-  <link rel="stylesheet" href="assets/css/style.css?v=9">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
   <script>document.documentElement.classList.add('js');</script>
 
   <meta property="og:type" content="website">
@@ -260,8 +260,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Услуги и каталог</p>
-            <h2 id="services-title">Что мы делаем</h2>
+            <p class="eyebrow">Услуги</p>
+            <h2 id="services-title">Наши услуги</h2>
           </div>
           <p class="section-lead">Изготовление, установка и&nbsp;благоустройство. Работаем с&nbsp;карельским гранитом&nbsp;— от&nbsp;проекта до&nbsp;установки на&nbsp;кладбище.</p>
         </div>
@@ -339,13 +339,25 @@
 
 
         <!-- Приглашение в каталог -->
-        <a class="catalog-invite" id="catalog" href="catalog.html">
+        <a class="catalog-invite catalog-invite--catalog" id="catalog" href="catalog.html">
           <span class="catalog-invite__text">
             <span class="catalog-invite__title">Каталог памятников и услуг</span>
             <span class="catalog-invite__lead">9 категорий: форма памятника, эпитафии, графика, шрифты и&nbsp;благоустройство. Состав, размеры, ориентир по&nbsp;цене и&nbsp;примеры&nbsp;— в&nbsp;отдельном каталоге.</span>
           </span>
           <span class="catalog-invite__action">
             <span class="btn btn--solid btn--sm">Открыть каталог</span>
+            <svg class="icon catalog-invite__arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </span>
+        </a>
+
+        <!-- Приглашение в галерею работ -->
+        <a class="catalog-invite catalog-invite--works" href="gallery.html">
+          <span class="catalog-invite__text">
+            <span class="catalog-invite__title">Наши работы</span>
+            <span class="catalog-invite__lead">31 фотография установленных памятников и&nbsp;комплексов: одиночные, двойные, семейные, с&nbsp;оградой и&nbsp;благоустройством.</span>
+          </span>
+          <span class="catalog-invite__action">
+            <span class="btn btn--solid btn--sm">Смотреть работы</span>
             <svg class="icon catalog-invite__arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
           </span>
         </a>

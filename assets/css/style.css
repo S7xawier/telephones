@@ -255,6 +255,8 @@ h2 {
 
 .section { padding: 104px 0; }
 .section--tinted { background: var(--paper-2); }
+.section--after-hero { padding: 40px 0 96px; }
+.section--after-hero .wcat-block { margin-top: 0; }
 .section--dark {
   background: var(--dark);
   color: var(--paper);
@@ -2094,6 +2096,22 @@ a[href^="tel:"],
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 .catalog-invite:hover { background: #1b1b1a; }
+
+/* На главной две плашки подряд: каталог — светлый, работы — тёмный.
+   Иначе они сливаются в одно чёрное пятно. */
+.catalog-invite--catalog {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.catalog-invite--catalog:hover { background: var(--paper-2); }
+.catalog-invite--catalog .catalog-invite__title { color: var(--ink); }
+.catalog-invite--catalog .catalog-invite__lead { color: var(--muted); }
+.catalog-invite--catalog .catalog-invite__arrow { color: var(--muted); }
+.catalog-invite--catalog .btn--solid { background: var(--dark); color: var(--paper); }
+
+/* Второй блок примыкает к первому вплотную */
+.catalog-invite + .catalog-invite { margin-top: 12px; }
 .catalog-invite__text {
   display: flex;
   flex-direction: column;
