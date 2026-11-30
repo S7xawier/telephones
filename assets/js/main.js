@@ -200,7 +200,8 @@
   /* ---------- Появление блоков при прокрутке ---------- */
   var revealSelectors = [
     ".section-head",
-    ".services-grid",
+    ".svc",
+    ".adv-band",
     ".catalog-grid",
     ".need-grid",
     ".workgallery",
@@ -386,8 +387,6 @@
     var thumb = link.querySelector("img");
     img.src = link.getAttribute("href");
     img.alt = thumb ? thumb.alt : "";
-    var cap = link.querySelector(".wg-slide__cap, .wg-card__title");
-    caption.textContent = cap ? cap.textContent.trim() : "";
     counter.textContent = (current + 1) + " / " + links.length;
   }
 
@@ -503,6 +502,95 @@
 
   window.bindLightbox(LINK_SEL);
   update();
+})();
+
+/* ---------- Карусель услуг на главной ---------- */
+(function () {
+  var root = document.querySelector("[data-svc]");
+  if (!root) return;
+
+  var track = root.querySelector("[data-svc-track]");
+  var prev = root.querySelector("[data-svc-prev]");
+  var next = root.querySelector("[data-svc-next]");
+  var dotsBox = root.querySelector("[data-svc-dots]");
+  var cards = Array.prototype.slice.call(track.querySelectorAll(".svc-card"));
+  if (!cards.length) return;
+
+  function gap() {
+    return parseFloat(getComputedStyle(track).columnGap || 16) || 16;
+  }
+
+  function step() {
+    return cards[0].getBoundingClientRect().width + gap();
+  }
+
+  function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
+
+  function canScroll() { return maxScroll() > 4; }
+
+  /* индекс карточки, которая сейчас первая видимая */
+  function activeIndex() {
+    var s = step();
+    if (!s) return 0;
+    var i = Math.round(track.scrollLeft / s);
+    return Math.max(0, Math.min(cards.length - 1, i));
+  }
+
+  function buildDots() {
+    if (!dotsBox) return;
+    var n = cards.length;
+    if (dotsBox.children.length !== n) {
+      dotsBox.innerHTML = "";
+      for (var i = 0; i < n; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "Услуга " + (i + 1));
+        (function (idx) {
+          b.addEventListener("click", function () {
+            track.scrollTo({ left: idx * step(), behavior: "smooth" });
+          });
+        })(i);
+        dotsBox.appendChild(b);
+      }
+    }
+    dotsBox.hidden = !canScroll();
+  }
+
+  function update() {
+    var max = maxScroll();
+    var left = track.scrollLeft;
+    if (prev) prev.disabled = left <= 2;
+    if (next) next.disabled = left >= max - 2;
+    if (dotsBox) {
+      dotsBox.hidden = !canScroll();
+      var active = activeIndex();
+      Array.prototype.forEach.call(dotsBox.children, function (d, i) {
+        d.classList.toggle("is-active", i === active);
+        d.setAttribute("aria-current", i === active ? "true" : "false");
+      });
+    }
+  }
+
+  function go(dir) {
+    var s = step();
+    var left = track.scrollLeft;
+    var target = left + dir * s;
+    /* у правого края выравниваем по максимуму, чтобы не «застревать» */
+    if (dir > 0 && target > maxScroll() - s / 2) target = maxScroll();
+    if (dir < 0 && left <= s / 2) target = 0;
+    track.scrollTo({ left: Math.max(0, Math.min(maxScroll(), target)), behavior: "smooth" });
+  }
+
+  if (prev) prev.addEventListener("click", function () { go(-1); });
+  if (next) next.addEventListener("click", function () { go(1); });
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", function () { buildDots(); update(); });
+
+  function refresh() { buildDots(); update(); }
+  refresh();
+  window.addEventListener("load", refresh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  window.setTimeout(refresh, 300);
 })();
 
 /* ---------- Каталог работ (gallery.html) ---------- */
