@@ -213,7 +213,7 @@
     ".contact-grid",
     ".contacts-map",
     ".reviews-head",
-    ".reviews-grid"
+    ".rev"
   ].join(", ");
 
   /* ---------- Яндекс Карта: переключение адресов ---------- */
@@ -504,17 +504,17 @@
   update();
 })();
 
-/* ---------- Карусель услуг на главной ---------- */
-(function () {
-  var root = document.querySelector("[data-svc]");
+/* ---------- Общий контроллер карусели (услуги, отзывы) ---------- */
+window.initCarousel = function (opts) {
+  var root = document.querySelector(opts.root);
   if (!root) return;
 
-  var track = root.querySelector("[data-svc-track]");
-  var prev = root.querySelector("[data-svc-prev]");
-  var next = root.querySelector("[data-svc-next]");
-  var dotsBox = root.querySelector("[data-svc-dots]");
-  var cards = Array.prototype.slice.call(track.querySelectorAll(".svc-card"));
-  if (!cards.length) return;
+  var track = root.querySelector(opts.track);
+  var prev = opts.prev ? root.querySelector(opts.prev) : null;
+  var next = opts.next ? root.querySelector(opts.next) : null;
+  var dotsBox = opts.dots ? root.querySelector(opts.dots) : null;
+  var cards = Array.prototype.slice.call(track.querySelectorAll(opts.item));
+  if (!track || !cards.length) return;
 
   function gap() {
     return parseFloat(getComputedStyle(track).columnGap || 16) || 16;
@@ -528,7 +528,6 @@
 
   function canScroll() { return maxScroll() > 4; }
 
-  /* индекс карточки, которая сейчас первая видимая */
   function activeIndex() {
     var s = step();
     if (!s) return 0;
@@ -544,7 +543,7 @@
       for (var i = 0; i < n; i++) {
         var b = document.createElement("button");
         b.type = "button";
-        b.setAttribute("aria-label", "Услуга " + (i + 1));
+        b.setAttribute("aria-label", (opts.label || "Слайд") + " " + (i + 1));
         (function (idx) {
           b.addEventListener("click", function () {
             track.scrollTo({ left: idx * step(), behavior: "smooth" });
@@ -563,6 +562,7 @@
     if (next) next.disabled = left >= max - 2;
     if (dotsBox) {
       dotsBox.hidden = !canScroll();
+      if (!dotsBox.children.length) buildDots();
       var active = activeIndex();
       Array.prototype.forEach.call(dotsBox.children, function (d, i) {
         d.classList.toggle("is-active", i === active);
@@ -575,7 +575,6 @@
     var s = step();
     var left = track.scrollLeft;
     var target = left + dir * s;
-    /* у правого края выравниваем по максимуму, чтобы не «застревать» */
     if (dir > 0 && target > maxScroll() - s / 2) target = maxScroll();
     if (dir < 0 && left <= s / 2) target = 0;
     track.scrollTo({ left: Math.max(0, Math.min(maxScroll(), target)), behavior: "smooth" });
@@ -591,7 +590,21 @@
   window.addEventListener("load", refresh);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
   window.setTimeout(refresh, 300);
-})();
+};
+
+/* Карусель услуг на главной */
+window.initCarousel({
+  root: "[data-svc]", track: "[data-svc-track]", item: ".svc-card",
+  prev: "[data-svc-prev]", next: "[data-svc-next]", dots: "[data-svc-dots]",
+  label: "Услуга"
+});
+
+/* Карусель отзывов */
+window.initCarousel({
+  root: "[data-rev]", track: "[data-rev-track]", item: ".review-card",
+  prev: "[data-rev-prev]", next: "[data-rev-next]", dots: "[data-rev-dots]",
+  label: "Отзыв"
+});
 
 /* ---------- Каталог работ (gallery.html) ---------- */
 (function () {
