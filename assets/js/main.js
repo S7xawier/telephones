@@ -74,6 +74,9 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-product]"), function (btn) {
     btn.addEventListener("click", function () {
       var product = btn.getAttribute("data-product");
+      Array.prototype.forEach.call(document.querySelectorAll("dialog[open]"), function (d) {
+        if (d.close) d.close();
+      });
       if (commentField) {
         commentField.value = "Здравствуйте! Интересует «" + product + "». Подскажите, пожалуйста, стоимость.";
       }
@@ -204,6 +207,8 @@
     ".adv-band",
     ".catalog-grid",
     ".need-grid",
+    ".wcat-grid",
+    ".works-teaser",
     ".workgallery",
     ".works-toolbar",
     ".wg-grid",
@@ -293,7 +298,7 @@
 
 // Compact need modals
 (function(){
-  var cards = document.querySelectorAll('.need-compact');
+  var cards = document.querySelectorAll('.need-compact, .wcat');
   var modals = document.querySelectorAll('.need-modal');
   function openModal(id){
     var dlg = document.getElementById('modal-'+id);
