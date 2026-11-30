@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/fonts/cormorant-garamond-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/clean/hero.jpg" as="image">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
   <script>document.documentElement.classList.add('js');</script>
 
   <meta property="og:type" content="website">
@@ -195,6 +195,7 @@
 
       <nav class="nav" id="nav" aria-label="Основная навигация">
         <a href="#services">Услуги</a>
+        <a href="catalog.html">Каталог</a>
         <a href="gallery.html">Наши работы</a>
         <a href="#process">Как работаем</a>
         <a href="#faq">Вопросы</a>
@@ -228,7 +229,7 @@
         <h1>Памятники и&nbsp;мемориальные комплексы из&nbsp;гранита</h1>
         <p class="hero-lead">Изготовим памятник из&nbsp;карельского гранита, нанесём портрет и&nbsp;надпись, доставим и&nbsp;установим на&nbsp;кладбище.</p>
         <div class="hero-actions">
-          <a class="btn btn--light" href="#catalog">Подобрать памятник</a>
+          <a class="btn btn--light" href="catalog.html">Подобрать памятник</a>
           <a class="btn btn--ghost" href="https://max.ru/u/f9LHodD0cOIrZoPDrASCz8ZKdECY8harawKMvM3QFS44eGOiEqUaqM6qY50" target="_blank" rel="noopener">
             <svg class="icon" aria-hidden="true"><use href="#i-max"/></svg>
             Написать в MAX
@@ -273,7 +274,7 @@
               <div class="svc-card__body">
                 <h3>Памятники</h3>
                 <p>Вертикальные, горизонтальные и&nbsp;двойные стелы из&nbsp;карельского гранита. Готовые модели и&nbsp;по&nbsp;вашему эскизу.</p>
-                <a class="svc-card__link" href="#catalog">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="svc-card__link" href="catalog.html">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </article>
             <article class="svc-card">
@@ -282,7 +283,7 @@
               <div class="svc-card__body">
                 <h3>Мемориальные комплексы</h3>
                 <p>Стела, цветник, надгробие, ограда и&nbsp;плитка. Проектируем под&nbsp;конкретный участок.</p>
-                <a class="svc-card__link" href="#catalog">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="svc-card__link" href="catalog.html">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </article>
             <article class="svc-card">
@@ -291,7 +292,7 @@
               <div class="svc-card__body">
                 <h3>Ограды и благоустройство</h3>
                 <p>Гранитные и&nbsp;металлические ограды, скамейки, столы, вазы. Плитка, бордюры, цветники.</p>
-                <a class="svc-card__link" href="#catalog">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="svc-card__link" href="catalog.html">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </article>
             <article class="svc-card">
@@ -337,270 +338,17 @@
         </div>
 
 
-        <!-- Каталог: категории -->
-        <div class="wcat-block" id="catalog">
-          <div class="wcat-head">
-            <h3>Каталог работ и услуг</h3>
-            <p>Нажмите на&nbsp;категорию — покажем состав, размеры, ориентир по&nbsp;цене и&nbsp;примеры. Стоимость точная&nbsp;— после замера участка.</p>
-          </div>
-          <div class="wcat-grid">
-            <article class="wcat" data-modal="single">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-single.jpg" alt="Одиночный" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Одиночный</span>
-                <span class="wcat__text">Прямой 1000×500, 1200×600 или фигурный</span>
-              <span class="wcat__price">от 25 000 ₽</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="double">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-double.jpg" alt="Двойной / семейный" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Двойной / семейный</span>
-                <span class="wcat__text">Горизонталь или две стелы на общем основании</span>
-              <span class="wcat__price">от 42 000 ₽</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="complex">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-complex.jpg" alt="Мемориальный комплекс" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Мемориальный комплекс</span>
-                <span class="wcat__text">2–4 могилы: стела, плитка, цоколь, цветник</span>
-              <span class="wcat__price">от 95 000 ₽</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="econom">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-fence.jpg" alt="С оградой" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">С оградой</span>
-                <span class="wcat__text">Памятник, ограда с калиткой, плитка или щебень</span>
-              <span class="wcat__price">от 68 000 ₽</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="epitaph">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-epitaph.jpg" alt="Эпитафии" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Эпитафии</span>
-                <span class="wcat__text">Стихи и слова прощания — подберём или согласуем ваши</span>
-              <span class="wcat__price">входит в стоимость</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="photo">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-glass.jpg" alt="Фото на стекле" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Фото на стекле</span>
-                <span class="wcat__text">Портрет на керамике или стекле, не выгорает на солнце</span>
-              <span class="wcat__price">от 6 000 ₽</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="tiling">
-              <span class="wcat__media"><img src="assets/img/clean/cat/cat-gravel.jpg" alt="Плитка и щебень" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Плитка и щебень</span>
-                <span class="wcat__text">Укладка плитки, бордюры, засыпка щебнем под ключ</span>
-              <span class="wcat__price">от 18 000 ₽</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="shaped">
-              <span class="wcat__media"><img src="assets/img/clean/cat/stele.jpg" alt="Фигурные формы" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Фигурные формы</span>
-                <span class="wcat__text">Арка, волна, сердце, крест, резьба по эскизу</span>
-              <span class="wcat__price">по проекту</span>
-              </span>
-            </article>
-            <article class="wcat" data-modal="materials">
-              <span class="wcat__media"><img src="assets/img/clean/cat/texture.jpg" alt="Гранит и шрифты" width="640" height="480" loading="lazy" decoding="async"></span>
-              <span class="wcat__body">
-                <span class="wcat__title">Гранит и шрифты</span>
-                <span class="wcat__text">Галерея гранита: карельский, габбро, дымовский. Шрифты и графика</span>
-              <span class="wcat__price">входит в стоимость</span>
-              </span>
-            </article>
-          </div>
-        </div>
-
-        <!-- Призыв: смотреть наши работы -->
-        <div class="works-teaser">
-          <div class="works-teaser__text">
-            <h3>Наши работы</h3>
-            <p>31 фотография установленных памятников и&nbsp;комплексов — отдельным каталогом, чтобы не&nbsp;отвлекать от&nbsp;выбора.</p>
-          </div>
-          <a class="btn btn--solid" href="gallery.html">
-            Смотреть работы
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-          </a>
-        </div>
-
-        <!-- Модалки категорий -->
-        <dialog class="need-modal" id="modal-single" aria-labelledby="modal-single-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-single-title">Одиночный — на одного</h3>
-            <p class="need-modal__lead">Прямой прямоугольный без резьбы — самый недорогой. Есть фигурные (арка, волна, ангел, крест).</p>
-            <ul class="need-modal__list"><li>Входит: стела, подставка, цветник, гравировка, установка</li><li>Размеры: 1000×500 / 1200×600 / 1400×700</li></ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/cat/cat-single.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-single.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/cat/stele.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/stele.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-glass.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-glass.jpg" alt="Портрет на стекле на одиночном памятнике" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Одиночный 1000×500">Оставить заявку</button>
-              <button class="btn btn--ghost btn--sm" type="button" data-product="Одиночный фигурный">Фигурный по эскизу</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-double" aria-labelledby="modal-double-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-double-title">Двойной / семейный — на двоих</h3>
-            <p class="need-modal__lead">Одна широкая горизонталь или две вертикальные на общем основании — для супругов/родителей.</p>
-            <ul class="need-modal__list"><li>Входит: стела(ы), тумба, цветник, две гравировки, установка</li><li>Формы: горизонт 1400×700, 2× «пламя», арка</li></ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/cat/cat-double.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-double.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/cat/stele.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/stele.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-complex.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-complex.jpg" alt="Семейный участок с двумя стелами" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Двойной горизонтальный">Горизонтальный</button>
-              <button class="btn btn--ghost btn--sm" type="button" data-product="Две стелы на основании">Две стелы</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-complex" aria-labelledby="modal-complex-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-complex-title">Мемориальный комплекс — на 2–4 могилы</h3>
-            <p class="need-modal__lead">Весь участок в граните: стелы, плитка, цоколь, цветники — раз и навсегда.</p>
-            <ul class="need-modal__list"><li>Входит: 2–3 стелы, плитка, бордюр, цоколь, установка</li><li>Дополнительно: ограда, вазы, стол/лавка</li></ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/cat/cat-complex.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-complex.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/svc/svc-tiles.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-tiles.jpg" alt="Укладка гранитной плитки" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-gravel.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-gravel.jpg" alt="Отсыпка щебнем и бордюр" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Мемориальный комплекс">Рассчитать комплекс</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-econom" aria-labelledby="modal-econom-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-econom-title">С металлической оградой</h3>
-            <p class="need-modal__lead">Памятник, ограда с калиткой, плитка или щебень — аккуратно и дешевле гранита.</p>
-            <ul class="need-modal__list"><li>Входит: памятник, ограда по размеру, калитка, щебень/плитка</li><li>Опции: стол, лавка, ваза</li></ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/svc/svc-fence.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-fence.jpg" alt="Кованая ограда с калиткой" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-fence.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-fence.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-gravel.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-gravel.jpg" alt="Благоустройство: отсыпка щебнем" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Комплекс с оградой">Оставить заявку</button>
-              <button class="btn btn--ghost btn--sm" type="button" data-product="Благоустройство">Только благоустройство</button>
-            </div>
-          </div>
-        </dialog>
-
-        <dialog class="need-modal" id="modal-epitaph" aria-labelledby="modal-epitaph-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-epitaph-title">Эпитафии</h3>
-            <p class="need-modal__lead">Слова прощания, которые остаются на камне навсегда. Подберём из проверенной подборки или согласуем ваш текст.</p>
-            <ul class="need-modal__list">
-              <li>Классические строки, стихи, короткие фразы</li>
-              <li>Согласуем текст с вами до гравировки</li>
-              <li>Гравировка входит в стоимость памятника</li>
-            </ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/svc/svc-engraving.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-engraving.jpg" alt="Нанесение эпитафии на гранит" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-epitaph.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-epitaph.jpg" alt="Рукописный шрифт на камне" loading="lazy"></a>
-              <a href="assets/img/clean/cat/texture.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/texture.jpg" alt="Фактура гранита под гравировку" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Эпитафия">Подобрать текст</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-photo" aria-labelledby="modal-photo-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-photo-title">Портрет на камне</h3>
-            <p class="need-modal__lead">Портрет наносим лазером или на керамике. Не выгорает, не стирается, переносит черты лица точно.</p>
-            <ul class="need-modal__list">
-              <li>Лазерная гравировка по граниту или керамическая вставка</li>
-              <li>Нужна одна хорошая фотография, остальное сделаем сами</li>
-              <li>Ориентир: от 6 000 ₽</li>
-            </ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/svc/svc-engraving.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-engraving.jpg" alt="Гравировка портрета по граниту" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-glass.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-glass.jpg" alt="Портрет на стекле" loading="lazy"></a>
-              <a href="assets/img/clean/cat/stele.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/stele.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Портрет на камне">Обсудить портрет</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-tiling" aria-labelledby="modal-tiling-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-tiling-title">Плитка и щебень</h3>
-            <p class="need-modal__lead">Благоустройство участка: ровное покрытие, аккуратные бордюры, без грязи и просадок.</p>
-            <ul class="need-modal__list">
-              <li>Укладка гранитной плитки, монтаж бордюра, засыпка щебнем</li>
-              <li>Цветник и посадка растений</li>
-              <li>Ориентир: от 18 000 ₽</li>
-            </ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/svc/svc-tiles.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-tiles.jpg" alt="Укладка гранитной плитки" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-gravel.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-gravel.jpg" alt="Щебень и бордюр" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-complex.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-complex.jpg" alt="Комплекс с плиткой" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Благоустройство: плитка и щебень">Рассчитать</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-shaped" aria-labelledby="modal-shaped-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-shaped-title">Фигурные формы</h3>
-            <p class="need-modal__lead">Арка, волна, сердце, крест, резной ангел — форма по эскизу, а не только прямоугольник.</p>
-            <ul class="need-modal__list">
-              <li>Любая форма по вашему эскизу или нашей подборке</li>
-              <li>Резьба и объёмные элементы по граниту</li>
-              <li>Стоимость зависит от формы и объёма резьбы</li>
-            </ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/cat/cat-single.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-single.jpg" alt="Фигурная стела" loading="lazy"></a>
-              <a href="assets/img/clean/cat/stele.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/stele.jpg" alt="Пример работы мастерской «ГраалЬ»" loading="lazy"></a>
-              <a href="assets/img/clean/svc/svc-production.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-production.jpg" alt="Изготовление в цеху" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Фигурный памятник">Обсудить эскиз</button>
-            </div>
-          </div>
-        </dialog>
-        <dialog class="need-modal" id="modal-materials" aria-labelledby="modal-materials-title">
-          <div class="need-modal__inner">
-            <button class="need-modal__close" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
-            <h3 id="modal-materials-title">Гранит и шрифты</h3>
-            <p class="need-modal__lead">Показываем образцы камня и варианты шрифтов, чтобы вы видели результат до заказа.</p>
-            <ul class="need-modal__list">
-              <li>Гранит: габбро-диабаз, дымовский, карельский, красные и серые сорта</li>
-              <li>Шрифты: классика, рукописные, строгие — покажем на образце</li>
-              <li>Графические элементы: кресты, цветы, ветви, рамки</li>
-            </ul>
-            <div class="need-modal__grid">
-              <a href="assets/img/clean/cat/texture.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/texture.jpg" alt="Образцы гранита" loading="lazy"></a>
-              <a href="assets/img/clean/svc/svc-design.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/svc/svc-design.jpg" alt="Подбор шрифта и эскиза" loading="lazy"></a>
-              <a href="assets/img/clean/cat/cat-epitaph.jpg" target="_blank" rel="noopener"><img src="assets/img/clean/cat/cat-epitaph.jpg" alt="Рукописный шрифт на камне" loading="lazy"></a>
-            </div>
-            <div class="need-modal__actions">
-              <button class="btn btn--solid btn--sm" type="button" data-product="Подбор гранита и шрифта">Записаться на просмотр</button>
-            </div>
-          </div>
-        </dialog>
-
+        <!-- Приглашение в каталог -->
+        <a class="catalog-invite" id="catalog" href="catalog.html">
+          <span class="catalog-invite__text">
+            <span class="catalog-invite__title">Каталог памятников и услуг</span>
+            <span class="catalog-invite__lead">9 категорий: форма памятника, эпитафии, графика, шрифты и&nbsp;благоустройство. Состав, размеры, ориентир по&nbsp;цене и&nbsp;примеры&nbsp;— в&nbsp;отдельном каталоге.</span>
+          </span>
+          <span class="catalog-invite__action">
+            <span class="btn btn--solid btn--sm">Открыть каталог</span>
+            <svg class="icon catalog-invite__arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </span>
+        </a>
       </div>
     </section>
 
@@ -950,6 +698,7 @@
       </div>
       <nav class="footer-nav" aria-label="Навигация в подвале">
         <a href="#services">Услуги</a>
+        <a href="catalog.html">Каталог</a>
         <a href="gallery.html">Наши работы</a>
         <a href="#faq">Вопросы</a>
         <a href="#contacts">Контакты</a>
