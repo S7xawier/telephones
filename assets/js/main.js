@@ -197,49 +197,10 @@
     });
   }
 
-  /* ---------- Подсветка активного пункта меню при прокрутке ---------- */
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a[href^='#']"));
-  var navItems = navLinks
-    .map(function (a) {
-      var el = document.getElementById(a.getAttribute("href").slice(1));
-      return el ? { link: a, el: el } : null;
-    })
-    .filter(Boolean);
-
-  if (navItems.length) {
-    var navTick = false;
-
-    var syncNav = function () {
-      navTick = false;
-      var probe = window.scrollY + window.innerHeight * 0.3;
-      var current = null;
-      navItems.forEach(function (item) {
-        var box = item.el.getBoundingClientRect();
-        var top = box.top + window.scrollY;
-        var bottom = top + Math.min(box.height, window.innerHeight * 0.9);
-        if (top <= probe && probe < bottom) current = item;
-      });
-      navLinks.forEach(function (a) { a.classList.toggle("is-current", !!current && a === current.link); });
-    };
-
-    var requestNav = function () {
-      if (navTick) return;
-      navTick = true;
-      window.requestAnimationFrame(syncNav);
-    };
-
-    window.addEventListener("scroll", requestNav, { passive: true });
-    window.addEventListener("resize", requestNav);
-    window.addEventListener("load", requestNav);
-    syncNav();
-  }
-
   /* ---------- Появление блоков при прокрутке ---------- */
   var revealSelectors = [
     ".section-head",
     ".svc",
-    ".formats",
-    ".start",
     ".adv-band",
     ".catalog-grid",
     ".need-grid",
