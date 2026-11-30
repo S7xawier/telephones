@@ -79,14 +79,30 @@
       });
       if (commentField) {
         commentField.value = "Здравствуйте! Интересует «" + product + "». Подскажите, пожалуйста, стоимость.";
+        var request = document.getElementById("request");
+        if (request && request.scrollIntoView) {
+          request.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        if (nameField) window.setTimeout(function () { nameField.focus({ preventScroll: true }); }, 600);
+        return;
       }
-      var request = document.getElementById("request");
-      if (request && request.scrollIntoView) {
-        request.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      if (nameField) window.setTimeout(function () { nameField.focus({ preventScroll: true }); }, 600);
+      // Формы на этой странице нет (например, страница каталога) — открываем заявку на главной
+      window.location.href = "index.html?product=" + encodeURIComponent(product) + "#request";
     });
   });
+
+  /* ---------- ?product= в адресе — заполнить форму ---------- */
+  (function () {
+    var match = window.location.search.match(/[?&]product=([^&]+)/);
+    if (!match || !commentField) return;
+    var product = decodeURIComponent(match[1]);
+    commentField.value = "Здравствуйте! Интересует «" + product + "». Подскажите, пожалуйста, стоимость.";
+    var request = document.getElementById("request");
+    if (request && request.scrollIntoView) {
+      request.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (nameField) window.setTimeout(function () { nameField.focus({ preventScroll: true }); }, 700);
+  })();
 
   /* ---------- Форма: валидация и отправка заявки на почту ---------- */
   var form = document.getElementById("request-form");

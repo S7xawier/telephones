@@ -2053,6 +2053,75 @@ a[href^="tel:"],
 }
 .works-teaser .btn { flex: none; }
 
+/* Блок «позвонить / написать» на странице каталога */
+.catalog-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 34px;
+  padding: 22px 26px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.catalog-contact__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.catalog-contact__text b { font-size: 15px; }
+.catalog-contact__text span { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.catalog-contact__actions { display: flex; gap: 10px; flex: none; flex-wrap: wrap; }
+
+/* Подсказка над сеткой каталога */
+.catalog-hint {
+  margin: 0 0 20px;
+  max-width: 62ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Приглашение в каталог на главной */
+.catalog-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-top: 34px;
+  padding: 26px 28px;
+  background: var(--dark);
+  color: var(--paper);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.catalog-invite:hover { background: #1b1b1a; }
+.catalog-invite__text {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.catalog-invite__title {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #f7f4ee;
+}
+.catalog-invite__lead {
+  max-width: 62ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(247, 244, 238, 0.72);
+}
+.catalog-invite__action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.catalog-invite__arrow { color: rgba(247, 244, 238, 0.6); transition: transform 0.2s ease; }
+.catalog-invite:hover .catalog-invite__arrow { transform: translateX(3px); }
+
 @media (max-width: 1080px) {
   .wcat-grid { grid-template-columns: repeat(2, 1fr); }
   .wcat-head { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -2061,6 +2130,13 @@ a[href^="tel:"],
   .wcat-block { margin-top: 34px; }
   .wcat-grid { grid-template-columns: 1fr; gap: 12px; }
   .wcat-head h3 { font-size: 24px; }
+  .catalog-contact { flex-direction: column; align-items: flex-start; padding: 20px; }
+  .catalog-contact__actions { width: 100%; }
+  .catalog-contact__actions .btn { flex: 1; justify-content: center; }
+  .catalog-invite { flex-direction: column; align-items: flex-start; padding: 22px 20px; margin-top: 26px; }
+  .catalog-invite__title { font-size: 22px; }
+  .catalog-invite__action { width: 100%; }
+  .catalog-invite__action .btn { flex: 1; }
   .works-teaser { flex-direction: column; align-items: flex-start; padding: 22px 20px; }
   .works-teaser .btn { width: 100%; }
 }
