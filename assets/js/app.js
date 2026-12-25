@@ -35,40 +35,6 @@
     window.addEventListener('resize', () => { if (window.innerWidth > 960) setMenu(false); });
   }
 
-  /* ---------- Избранное ---------- */
-  const FAV_KEY = 'graal_favorites';
-  const readFav = () => {
-    try { const v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return new Set(Array.isArray(v) ? v : []); }
-    catch { return new Set(); }
-  };
-  let favs = readFav();
-  const saveFav = () => {
-    try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch {}
-    syncFavUI();
-    if (typeof renderCatalog === 'function') renderCatalog(true);
-  };
-  const syncFavUI = () => {
-    $$('[data-favorites-count], [data-fav-count]').forEach((el) => {
-      el.textContent = String(favs.size);
-      el.hidden = favs.size === 0;
-    });
-    $$('button[data-favorite]').forEach((b) => {
-      const on = favs.has(b.dataset.favorite);
-      b.setAttribute('aria-pressed', String(on));
-      b.setAttribute('aria-label', on ? 'Убрать из избранного' : 'Добавить в избранное');
-      b.title = on ? 'В избранном' : 'В избранное';
-    });
-  };
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-favorite]');
-    if (!b) return;
-    const id = b.dataset.favorite;
-    if (favs.has(id)) favs.delete(id); else favs.add(id);
-    saveFav();
-  });
-  syncFavUI();
-  window.addEventListener('storage', () => { favs = readFav(); syncFavUI(); });
-
   /* ---------- Модальные окна ---------- */
   const openModal = (id) => {
     const m = document.getElementById(id);
@@ -105,12 +71,14 @@
     $('#quickList').innerHTML = p.includes.map((x) => `<li>${esc(x)}</li>`).join('');
     $('#quickOpen').href = BASE + 'models/' + p.id + '/';
     $('#quickRequest').dataset.product = p.code;
-    $('#quickFav').dataset.favorite = p.id;
-    syncFavUI();
   };
   document.addEventListener('click', (e) => {
     const q = e.target.closest('[data-quick-view]');
     if (!q) return;
+    if (e.target.closest('[data-compare]')) return;
+    const link = e.target.closest('a');
+    if (link && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1)) return;
+    if (link) e.preventDefault();
     const p = byId.get(q.dataset.quickView);
     if (p) { fillQuick(p); openModal('modalQuick'); }
   });
@@ -192,21 +160,16 @@
 
   /* ---------- Каталог 428 моделей ---------- */
   const grid = $('#catalogGrid');
-  let catState = { cat: 'all', q: '', feature: '', sort: 'default', favOnly: false, limit: 36 };
+  let catState = { cat: 'all', q: '', feature: '', sort: 'default', limit: 36 };
   const featureLabel = (p) => {
     if (p.category === 'carved') return 'мотив: ' + p.feature;
     return 'форма: ' + p.feature;
   };
   function cardHTML(p) {
-    const on = favs.has(p.id);
-    return `<article class="mcard" data-product-card data-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-code="${esc(p.code)}" data-feature="${esc(featureLabel(p))}" data-popular="${Number(p.popular)||0}" data-name="${esc(p.name)}">
+    return `<article class="mcard" data-product-card data-quick-view="${esc(p.id)}" data-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-code="${esc(p.code)}" data-feature="${esc(featureLabel(p))}" data-popular="${Number(p.popular)||0}" data-name="${esc(p.name)}">
       <div class="mcard__media">
         <img src="${esc(BASE + p.images[0].src)}" alt="${esc(p.images[0].alt)}" loading="lazy" width="520" height="760">
         <span class="mcard__code">${esc(p.code)}</span>
-        <div class="mcard__tools">
-          <button type="button" data-favorite="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? 'Убрать из избранного' : 'Добавить в избранное'}" title="${on ? 'В избранном' : 'В избранное'}">♥</button>
-          <button type="button" data-quick-view="${esc(p.id)}" aria-label="Быстрый просмотр ${esc(p.code)}" title="Быстрый просмотр">◎</button>
-        </div>
       </div>
       <div class="mcard__body">
         <h3 class="mcard__title"><a href="${esc(BASE)}models/${esc(p.id)}/">${esc(p.name)}</a></h3>
@@ -225,7 +188,6 @@
     if (catState.q) chips.push(`<span class="chip">Поиск: ${esc(catState.q)} <button type="button" data-clear="q" aria-label="Сбросить поиск">×</button></span>`);
     if (catState.cat !== 'all') chips.push(`<span class="chip">${esc(catState.cat === 'vertical' ? 'Вертикальные' : catState.cat === 'horizontal' ? 'Горизонтальные' : 'Резные')} <button type="button" data-clear="cat" aria-label="Сбросить категорию">×</button></span>`);
     if (catState.feature) chips.push(`<span class="chip">${esc(catState.feature)} <button type="button" data-clear="feature" aria-label="Сбросить признак">×</button></span>`);
-    if (catState.favOnly) chips.push(`<span class="chip">Только избранное <button type="button" data-clear="favOnly" aria-label="Сбросить избранное">×</button></span>`);
     box.innerHTML = chips.join('');
     box.hidden = chips.length === 0;
   };
@@ -234,13 +196,11 @@
     const sel = $('#catFeature');
     if (sel) sel.value = catState.feature;
     const sort = $('#catSort'); if (sort) sort.value = catState.sort;
-    const fav = $('#catOnlyFav'); if (fav) fav.checked = catState.favOnly;
   };
   function filtered() {
     let list = (catalog?.products || []).slice();
     if (catState.cat !== 'all') list = list.filter((p) => p.category === catState.cat);
     if (catState.feature) list = list.filter((p) => featureLabel(p) === catState.feature);
-    if (catState.favOnly) list = list.filter((p) => favs.has(p.id));
     const q = catState.q.trim().toLowerCase();
     if (q) list = list.filter((p) => [p.code, p.name, p.short, p.type, p.feature, p.description].join(' ').toLowerCase().includes(q));
     if (catState.sort === 'num-asc') list.sort((a, b) => a.code.localeCompare(b.code, 'ru', { numeric: true }));
@@ -266,28 +226,25 @@
     if (params.has('q')) catState.q = params.get('q');
     if (params.has('feature')) catState.feature = params.get('feature');
     if (params.has('sort')) catState.sort = params.get('sort');
-    if (params.get('fav') === '1' || location.pathname.includes('izbrannoe')) catState.favOnly = true;
     const search = $('#catSearch');
     if (search) { search.value = catState.q; search.addEventListener('input', () => { catState.q = search.value; renderCatalog(true); }); }
     const sort = $('#catSort');
     if (sort) sort.addEventListener('change', () => { catState.sort = sort.value; renderCatalog(true); });
     const feat = $('#catFeature');
     if (feat) feat.addEventListener('change', () => { catState.feature = feat.value; renderCatalog(true); });
-    const fav = $('#catOnlyFav');
-    if (fav) fav.addEventListener('change', () => { catState.favOnly = fav.checked; renderCatalog(true); });
     document.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-cat-tab]');
       if (tab) { catState.cat = tab.dataset.catTab; renderCatalog(true); return; }
       const cl = e.target.closest('[data-clear]');
       if (cl) {
         const k = cl.dataset.clear;
-        catState[k] = k === 'cat' ? 'all' : k === 'favOnly' ? false : '';
+        catState[k] = k === 'cat' ? 'all' : '';
         if (k === 'q' && search) search.value = '';
         renderCatalog(true); return;
       }
       if (e.target.closest('#catalogMoreBtn')) { catState.limit += 48; renderCatalog(); }
       if (e.target.closest('#catalogReset')) {
-        catState = { cat:'all', q:'', feature:'', sort:'default', favOnly:false, limit:36 };
+        catState = { cat:'all', q:'', feature:'', sort:'default', limit:36 };
         if (search) search.value = '';
         renderCatalog(true);
       }

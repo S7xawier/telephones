@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /izbrannoe/
 Disallow: /privacy.html
 Sitemap: https://xn--33-6kcan4c6a7g.xn--p1ai/sitemap.xml
