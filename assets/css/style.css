@@ -38,7 +38,7 @@ ul{margin:0;padding:0;list-style:none}
 .skip-link{position:fixed;left:12px;top:12px;z-index:999;background:var(--ink);color:#fff;padding:12px 20px;clip-path:inset(50%);opacity:0;pointer-events:none}
 .skip-link:focus{clip-path:none;opacity:1;pointer-events:auto}
 .wrap{width:min(100% - 48px,var(--wrap));margin-inline:auto}
-.section{padding:clamp(28px,2.25vw,32px) 0}
+.section{padding:clamp(40px,3.3vw,48px) 0}
 .section--tint{background:var(--paper-2)}
 .section--dark{background:var(--stone);color:#f3efe7}
 .section--dark h2,.section--dark h3{color:#f8f5ee}
@@ -129,6 +129,7 @@ ul{margin:0;padding:0;list-style:none}
 .hero__foot-in span{position:relative}
 .hero__foot-in span+span::before{content:'';position:absolute;left:-17px;top:50%;width:2px;height:2px;border-radius:50%;background:rgba(247,244,238,.4)}
 .hero + .section{padding-top:clamp(40px,4.5vw,64px)}
+.promo + .section{padding-top:clamp(48px,4.5vw,64px)}
 
 /* Услуги / карусели */
 .carousel{position:relative}
