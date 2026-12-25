@@ -112,14 +112,6 @@ ul{margin:0;padding:0;list-style:none}
 .hero__trust li::before{content:'◆';font-size:8px;color:var(--gold-light)}
 .hero__frame{position:absolute;inset:22px;border:1px solid rgba(217,183,124,.18);pointer-events:none;z-index:1}
 
-/* Строка преимуществ */
-.strip{background:var(--stone-2);color:#e9e4da;border-bottom:1px solid var(--line-dark)}
-.strip__in{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
-.strip__item{padding:24px 26px;border-right:1px solid var(--line-dark)}
-.strip__item:last-child{border-right:0}
-.strip__item strong{display:block;font-family:var(--serif);font-size:24px;font-weight:500;color:var(--gold-light)}
-.strip__item span{font-size:12.5px;color:#c6c0b5}
-
 /* Услуги / карусели */
 .carousel{position:relative}
 .carousel__track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:4px}
@@ -370,9 +362,6 @@ ul{margin:0;padding:0;list-style:none}
   .main-nav>a{display:block;padding:14px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:26px;line-height:1.2;font-weight:500;color:var(--ink)}
   .nav-meta.is-open{position:fixed;bottom:92px;left:24px;right:24px;z-index:61;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
   .nav-meta.is-open a{display:inline-flex;font-size:14px}
-  .strip__in{grid-template-columns:repeat(2,1fr)}
-  .strip__item:nth-child(2){border-right:0}
-  .strip__item:nth-child(-n+2){border-bottom:1px solid var(--line-dark)}
   .promo{grid-template-columns:1fr}
   .promo__img{min-height:260px;order:-1}
   .contacts{grid-template-columns:1fr}

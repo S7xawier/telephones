@@ -255,7 +255,7 @@
     const list = filtered();
     grid.innerHTML = list.slice(0, catState.limit).map(cardHTML).join('');
     const cnt = $('#catalogCount');
-    if (cnt) cnt.innerHTML = `Показано <strong>${Math.min(list.length, catState.limit)}</strong> из <strong>${list.length}</strong> моделей`;
+    if (cnt) cnt.innerHTML = `Показано <strong>${Math.min(list.length, catState.limit)}</strong> моделей`;
     const empty = $('#catalogEmpty'); if (empty) empty.hidden = list.length > 0;
     const more = $('#catalogMore'); if (more) more.hidden = list.length <= catState.limit;
     updateChips(); syncControls();
