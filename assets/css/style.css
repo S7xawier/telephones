@@ -38,7 +38,7 @@ ul{margin:0;padding:0;list-style:none}
 .skip-link{position:fixed;left:12px;top:12px;z-index:999;background:var(--ink);color:#fff;padding:12px 20px;clip-path:inset(50%);opacity:0;pointer-events:none}
 .skip-link:focus{clip-path:none;opacity:1;pointer-events:auto}
 .wrap{width:min(100% - 48px,var(--wrap));margin-inline:auto}
-.section{padding:clamp(64px,8vw,116px) 0}
+.section{padding:clamp(28px,2.25vw,32px) 0}
 .section--tint{background:var(--paper-2)}
 .section--dark{background:var(--stone);color:#f3efe7}
 .section--dark h2,.section--dark h3{color:#f8f5ee}
@@ -173,7 +173,7 @@ ul{margin:0;padding:0;list-style:none}
 .mcard__compare[aria-pressed="true"]{color:var(--gold);font-weight:700}
 
 /* Каталог: фильтры */
-.page-hero{background:var(--stone);color:#f4f0e8;padding:clamp(48px,6vw,82px) 0;position:relative;overflow:hidden}
+.page-hero{background:var(--stone);color:#f4f0e8;padding:clamp(36px,4vw,54px) 0;position:relative;overflow:hidden}
 .page-hero::after{content:'';position:absolute;right:-8%;top:-30%;width:46%;height:160%;background:radial-gradient(ellipse,rgba(217,183,124,.12),transparent 65%);pointer-events:none}
 .page-hero h1{font-size:clamp(36px,4.6vw,62px);color:#faf7f0;margin:0 0 14px}
 .page-hero .lead{color:#cfc9be;max-width:64ch}
@@ -313,7 +313,7 @@ ul{margin:0;padding:0;list-style:none}
 .map-frame{width:100%;height:340px;border:1px solid var(--line);background:var(--paper-2)}
 
 /* Карточка модели */
-.model-page{padding:36px 0 80px}
+.model-page{padding:28px 0 44px}
 .model-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
 .model-stage{background:linear-gradient(180deg,#f2eee7,#e5ded2);border:1px solid var(--line);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;padding:32px}
 .model-stage img{max-height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 16px 26px rgba(30,28,24,.18))}
