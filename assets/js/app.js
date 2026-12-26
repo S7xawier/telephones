@@ -160,13 +160,9 @@
 
   /* ---------- Каталог 428 моделей ---------- */
   const grid = $('#catalogGrid');
-  let catState = { cat: 'all', q: '', feature: '', sort: 'default', limit: 36 };
-  const featureLabel = (p) => {
-    if (p.category === 'carved') return 'мотив: ' + p.feature;
-    return 'форма: ' + p.feature;
-  };
+  let catState = { cat: 'all', q: '', limit: 36 };
   function cardHTML(p) {
-    return `<article class="mcard" data-product-card data-quick-view="${esc(p.id)}" data-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-code="${esc(p.code)}" data-feature="${esc(featureLabel(p))}" data-popular="${Number(p.popular)||0}" data-name="${esc(p.name)}">
+    return `<article class="mcard" data-product-card data-quick-view="${esc(p.id)}" data-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-code="${esc(p.code)}" data-name="${esc(p.name)}">
       <div class="mcard__media">
         <img src="${esc(BASE + p.images[0].src)}" alt="${esc(p.images[0].alt)}" loading="lazy" width="520" height="760">
         <span class="mcard__code">${esc(p.code)}</span>
@@ -187,26 +183,17 @@
     const chips = [];
     if (catState.q) chips.push(`<span class="chip">Поиск: ${esc(catState.q)} <button type="button" data-clear="q" aria-label="Сбросить поиск">×</button></span>`);
     if (catState.cat !== 'all') chips.push(`<span class="chip">${esc(catState.cat === 'vertical' ? 'Вертикальные' : catState.cat === 'horizontal' ? 'Горизонтальные' : 'Резные')} <button type="button" data-clear="cat" aria-label="Сбросить категорию">×</button></span>`);
-    if (catState.feature) chips.push(`<span class="chip">${esc(catState.feature)} <button type="button" data-clear="feature" aria-label="Сбросить признак">×</button></span>`);
     box.innerHTML = chips.join('');
     box.hidden = chips.length === 0;
   };
   const syncControls = () => {
     $$('[data-cat-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.catTab === catState.cat));
-    const sel = $('#catFeature');
-    if (sel) sel.value = catState.feature;
-    const sort = $('#catSort'); if (sort) sort.value = catState.sort;
   };
   function filtered() {
     let list = (catalog?.products || []).slice();
     if (catState.cat !== 'all') list = list.filter((p) => p.category === catState.cat);
-    if (catState.feature) list = list.filter((p) => featureLabel(p) === catState.feature);
     const q = catState.q.trim().toLowerCase();
     if (q) list = list.filter((p) => [p.code, p.name, p.short, p.type, p.feature, p.description].join(' ').toLowerCase().includes(q));
-    if (catState.sort === 'num-asc') list.sort((a, b) => a.code.localeCompare(b.code, 'ru', { numeric: true }));
-    else if (catState.sort === 'num-desc') list.sort((a, b) => b.code.localeCompare(a.code, 'ru', { numeric: true }));
-    else if (catState.sort === 'popular') list.sort((a, b) => b.popular - a.popular);
-    else if (catState.sort === 'new') list.sort((a, b) => Number(b.isNew) - Number(a.isNew));
     return list;
   }
   function renderCatalog(reset = false) {
@@ -224,14 +211,8 @@
     const params = new URLSearchParams(location.search);
     if (params.has('cat')) catState.cat = params.get('cat');
     if (params.has('q')) catState.q = params.get('q');
-    if (params.has('feature')) catState.feature = params.get('feature');
-    if (params.has('sort')) catState.sort = params.get('sort');
     const search = $('#catSearch');
     if (search) { search.value = catState.q; search.addEventListener('input', () => { catState.q = search.value; renderCatalog(true); }); }
-    const sort = $('#catSort');
-    if (sort) sort.addEventListener('change', () => { catState.sort = sort.value; renderCatalog(true); });
-    const feat = $('#catFeature');
-    if (feat) feat.addEventListener('change', () => { catState.feature = feat.value; renderCatalog(true); });
     document.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-cat-tab]');
       if (tab) { catState.cat = tab.dataset.catTab; renderCatalog(true); return; }
@@ -244,7 +225,7 @@
       }
       if (e.target.closest('#catalogMoreBtn')) { catState.limit += 48; renderCatalog(); }
       if (e.target.closest('#catalogReset')) {
-        catState = { cat:'all', q:'', feature:'', sort:'default', limit:36 };
+        catState = { cat:'all', q:'', limit:36 };
         if (search) search.value = '';
         renderCatalog(true);
       }
