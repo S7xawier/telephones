@@ -8,27 +8,27 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
       - name: Deploy via FTP to Beget
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          protocol: ftp
-          local-dir: ./
-          server-dir: graal33/public_html/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            .ftp-deploy-sync-state
-            **/.ftp-deploy-sync-state
-            **/README.md
-            **/.arena/**
-            **/node_modules/**
-          log-level: standard
-          dangerous-clean-slate: false
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p 21 "$FTP_HOST" -e "
+            set ftp:ssl-allow no;
+            set ftp:passive-mode true;
+            set net:timeout 25;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 5;
+            set mirror:parallel-transfer-count 4;
+            set mirror:use-pget-n 1;
+            mirror -R --verbose --parallel=4 --exclude='^\.git/' --exclude='^\.github/' --exclude='README\.md$' --exclude='\.ftp-deploy-sync-state' ./ graal33/public_html/;
+            bye
+          "
