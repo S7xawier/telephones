@@ -6,6 +6,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const BASE = document.body?.dataset.base || '';
   const PHONE_TEXT = '+7 (964) 699-00-16';
+  const MODEL_PREFIX = { vertical: 'Вертикальный', horizontal: 'Горизонтальный', carved: 'Резной' };
+  const modelTitle = (p) => `${MODEL_PREFIX[p.category] || p.type || 'Модель'} ${String(p.code || '').split('-').pop()}`;
 
   /* ---------- Шапка и мобильное меню ---------- */
   const header = $('.site-header');
@@ -65,9 +67,8 @@
     $('#quickImg').src = BASE + p.images[0].src;
     $('#quickImg').alt = p.images[0].alt;
     $('#quickCode').textContent = p.code;
-    $('#quickTitle').textContent = p.name;
-    $('#quickShort').textContent = p.short;
-    $('#quickMeta').textContent = `${p.type} · ${p.term} · ${p.priceNote}`;
+    $('#quickTitle').textContent = modelTitle(p);
+    $('#quickMeta').textContent = `${p.term} · ${p.priceNote}`;
     $('#quickList').innerHTML = p.includes.map((x) => `<li>${esc(x)}</li>`).join('');
     $('#quickOpen').href = BASE + 'models/' + p.id + '/';
     $('#quickRequest').dataset.product = p.code;
@@ -151,7 +152,7 @@
       const box = $('#compareBody');
       if (box) box.innerHTML = compare.map((id) => {
         const p = byId.get(id); if (!p) return '';
-        return `<div><img src="${esc(BASE + p.images[0].src)}" alt="${esc(p.images[0].alt)}" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#efeae0;padding:10px;width:100%"><h4 style="margin:10px 0 6px;font-size:20px">${esc(p.name)}</h4><p style="font-size:13px;color:#5c5953">${esc(p.short)}</p><a class="link-arrow" href="${esc(BASE)}models/${esc(p.id)}/">Открыть карточку</a></div>`;
+        return `<div><img src="${esc(BASE + p.images[0].src)}" alt="${esc(p.images[0].alt)}" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#efeae0;padding:10px;width:100%"><h4 style="margin:10px 0 6px;font-size:20px">${esc(modelTitle(p))}</h4><a class="link-arrow" href="${esc(BASE)}models/${esc(p.id)}/">Открыть карточку</a></div>`;
       }).join('');
       openModal('modalCompare');
     }
@@ -168,8 +169,7 @@
         <span class="mcard__code">${esc(p.code)}</span>
       </div>
       <div class="mcard__body">
-        <h3 class="mcard__title"><a href="${esc(BASE)}models/${esc(p.id)}/">${esc(p.name)}</a></h3>
-        <div class="mcard__meta">${esc(p.short)}</div>
+        <h3 class="mcard__title"><a href="${esc(BASE)}models/${esc(p.id)}/">${esc(modelTitle(p))}</a></h3>
         <div class="mcard__foot">
           <span class="mcard__price">${esc(p.priceNote)}</span>
           <button type="button" class="mcard__compare" data-compare="${esc(p.id)}" aria-pressed="${compare.includes(p.id)}">≡ Сравнить</button>
@@ -193,7 +193,7 @@
     let list = (catalog?.products || []).slice();
     if (catState.cat !== 'all') list = list.filter((p) => p.category === catState.cat);
     const q = catState.q.trim().toLowerCase();
-    if (q) list = list.filter((p) => [p.code, p.name, p.short, p.type, p.feature, p.description].join(' ').toLowerCase().includes(q));
+    if (q) list = list.filter((p) => [p.code, modelTitle(p), p.priceNote].join(' ').toLowerCase().includes(q));
     return list;
   }
   function renderCatalog(reset = false) {
@@ -320,12 +320,12 @@
   });
 
   /* ---------- Карусели (прокрутка ленты) ---------- */
-  $$('[data-svc], [data-rev], [data-workgallery]').forEach((root) => {
-    const track = $('[data-svc-track], [data-rev-track], [data-wg-track]', root);
-    const item = $('.svc-card, .review-card, .wg-slide', root);
-    const next = $('[data-svc-next], [data-rev-next], [data-wg-next]', root);
-    const prev = $('[data-svc-prev], [data-rev-prev], [data-wg-prev]', root);
-    const dots = $('[data-svc-dots], [data-rev-dots], [data-wg-dots]', root);
+  $$('[data-svc], [data-rev]').forEach((root) => {
+    const track = $('[data-svc-track], [data-rev-track]', root);
+    const item = $('.svc-card, .review-card', root);
+    const next = $('[data-svc-next], [data-rev-next]', root);
+    const prev = $('[data-svc-prev], [data-rev-prev]', root);
+    const dots = $('[data-svc-dots], [data-rev-dots]', root);
     if (!track || !item) return;
     const stepPx = () => item.getBoundingClientRect().width + 20;
     const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
