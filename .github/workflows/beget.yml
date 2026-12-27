@@ -29,6 +29,6 @@ jobs:
             set net:reconnect-interval-base 5;
             set mirror:parallel-transfer-count 4;
             set mirror:use-pget-n 1;
-            mirror -R --verbose --parallel=4 --exclude='^\.git/' --exclude='^\.github/' --exclude='README\.md$' --exclude='\.ftp-deploy-sync-state' ./ graal33/public_html/;
+            mirror -R --verbose --parallel=4 --exclude='^\.git/' --exclude='^\.github/' --exclude='README\.md$' --exclude='^COMMIT-HISTORY\.md$' --exclude='\.ftp-deploy-sync-state' ./ graal33/public_html/;
             bye
           "
