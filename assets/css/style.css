@@ -20,7 +20,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{overflow-x:clip}
-#request{scroll-margin-top:var(--header-h)}
+#request{scroll-margin-top:var(--header-h);background:var(--paper-2)}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:var(--gold);text-decoration:none;transition:color .2s}
@@ -130,6 +130,24 @@ ul{margin:0;padding:0;list-style:none}
 .hero__foot-in span+span::before{content:'';position:absolute;left:-17px;top:50%;width:2px;height:2px;border-radius:50%;background:rgba(247,244,238,.4)}
 .hero + .section{padding-top:clamp(40px,4.5vw,64px)}
 .promo + .section{padding-top:clamp(48px,4.5vw,64px)}
+
+/* Тёмная плашка «Наши работы» (как в старой версии каталога-приглашения) */
+.works-band{display:flex;align-items:center;justify-content:space-between;gap:18px 32px;padding:26px 28px;background:var(--ink);color:var(--paper);border-radius:6px;text-decoration:none;transition:background-color .2s ease}
+.works-band:hover{background:var(--stone);color:var(--paper)}
+.works-band__text{display:flex;flex-direction:column;gap:7px;min-width:0}
+.works-band__title{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.1;color:#f7f4ee}
+.works-band__lead{max-width:62ch;font-size:13.5px;line-height:1.55;color:rgba(247,244,238,.72)}
+.works-band__action{display:flex;align-items:center;gap:12px;flex:none}
+.works-band__btn{background:var(--stone-2);color:var(--paper);border-color:transparent}
+.works-band:hover .works-band__btn{background:#32373d}
+.works-band__arrow{color:rgba(247,244,238,.6);transition:transform .2s ease}
+.works-band:hover .works-band__arrow{transform:translateX(3px)}
+@media (max-width:720px){
+  .works-band{flex-direction:column;align-items:flex-start;padding:22px 20px}
+  .works-band__title{font-size:22px}
+  .works-band__action{width:100%}
+  .works-band__btn{flex:1}
+}
 
 /* Услуги / карусели */
 .carousel{position:relative}
@@ -255,17 +273,27 @@ ul{margin:0;padding:0;list-style:none}
 @media (max-width:720px){.works-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 
 /* Промо, этапы, отзывы, FAQ */
-.promo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--stone);color:#f3efe7;overflow:hidden;isolation:isolate}
-.promo::before{content:"";position:absolute;inset:0;z-index:-1;background-image:url("../img/granite-texture.jpg");background-size:cover;background-position:center;opacity:.28}
-.promo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,19,21,.96) 0%,rgba(18,19,21,.84) 55%,rgba(18,19,21,.55) 100%)}
-.promo__body{padding:clamp(40px,6vw,84px)}
-.promo__body h2{color:#fff;margin-bottom:18px}
-.promo__body p{color:#cfc9be}
-.promo__gifts{display:flex;gap:14px;margin:24px 0 30px;flex-wrap:wrap}
-.promo__gift{flex:1 1 150px;padding:16px;border:1px solid var(--line-dark);background:rgba(255,255,255,.03);font-size:13px}
-.promo__gift strong{display:block;font-family:var(--serif);font-size:22px;color:var(--gold-light);font-weight:500}
-.promo__img{min-height:360px;background:#272c30}
-.promo__img img{width:100%;height:100%;object-fit:cover}
+/* Зимний баннер: фото на всю высоту справа с мягким переходом в тёмный левый блок, текст слева (как в старой версии) */
+.promo{position:relative;background:var(--stone);color:#f3efe7;overflow:hidden;isolation:isolate;min-height:420px;display:flex;align-items:stretch}
+.promo-media{position:absolute;inset:0 0 0 auto;z-index:-1;width:64%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%);mask-image:linear-gradient(90deg,transparent 0,#000 20%)}
+.promo-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,19,21,.55) 0%,rgba(18,19,21,.18) 40%,rgba(18,19,21,0) 70%)}
+.promo-media img{width:100%;height:100%;object-fit:cover;object-position:62% 100%;display:block}
+@media (min-width:1560px){.promo{min-height:max(420px,calc(35.72vw))}}
+.promo-inner{position:relative;z-index:1;padding-top:76px;padding-bottom:76px}
+.promo-text{max-width:560px}
+.promo .eyebrow{color:var(--gold-light)}
+.promo .eyebrow::before{display:none}
+.promo-text h2{color:#f8f5ee;margin-top:16px;max-width:20ch}
+.promo-text>p:not(.eyebrow){margin-top:20px;max-width:46ch;font-size:16px;color:rgba(247,244,238,.78)}
+.promo-text p strong{color:var(--paper);font-weight:600}
+.promo-gifts{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:24px}
+.promo-gifts li{display:inline-flex;align-items:center;gap:11px;padding:8px 18px 8px 9px;border:1px solid rgba(247,244,238,.24);border-radius:100px;background:rgba(18,19,21,.4);font-size:14px;color:rgba(247,244,238,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.promo-gifts strong{color:var(--paper);font-weight:700}
+.promo-gift__icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:50%;background:rgba(217,183,124,.18);color:var(--gold-light)}
+.promo-gift__icon .icon{width:16px;height:16px}
+.promo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:30px}
+.promo-phone{font-family:var(--serif);font-size:26px;font-weight:500;color:var(--paper);border-bottom:1px solid rgba(247,244,238,.3);padding-bottom:2px}
+.promo-phone:hover{color:var(--paper);border-color:var(--paper)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .step{padding:28px;border:1px solid var(--line);background:var(--white);position:relative}
 .step__num{font-family:var(--serif);font-size:44px;line-height:1;color:var(--gold);margin-bottom:14px}
@@ -285,9 +313,10 @@ ul{margin:0;padding:0;list-style:none}
 .faq-item__body{padding:0 24px 22px;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line);padding-top:16px}
 
 /* Контакты и форма */
-.contacts{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
-.contact-cards{display:grid;gap:14px}
-.contact-card{border:1px solid var(--line);background:var(--white);overflow:hidden}
+.contacts{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+.contact-cards{display:flex;flex-direction:column;gap:14px}
+.contact-cards>.contact-card{flex-grow:1}
+.contact-card{border:1px solid var(--line);background:var(--white);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .contact-card--photo{display:grid;grid-template-columns:176px minmax(0,1fr);gap:20px;align-items:center;padding:14px}
 .contact-card__media{aspect-ratio:4/3;overflow:hidden;background:var(--paper-2)}
 .contact-card__media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
@@ -298,14 +327,15 @@ ul{margin:0;padding:0;list-style:none}
 .contact-card h3{font-size:24px;margin-bottom:4px}
 .contact-card p{font-size:13.5px;color:var(--muted)}
 .contact-card__links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13.5px;font-weight:600}
-.request-card{padding:clamp(24px,3.5vw,40px);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow)}
+.request-card{padding:clamp(24px,3.5vw,40px);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);height:100%;display:flex;flex-direction:column}
 .request-card h3{font-size:32px;margin-bottom:8px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 16px}
+.request-card form{flex:1;display:flex;flex-direction:column}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(92px,1fr);gap:14px;margin:22px 0 16px;flex:1}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field--full{grid-column:1/-1}
 .field label{font-size:12.5px;font-weight:700;color:var(--ink)}
 .field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);font-size:14px;color:var(--ink)}
-.field textarea{min-height:92px;resize:vertical}
+.field textarea{min-height:92px;resize:vertical;flex:1}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:var(--white);outline:none;box-shadow:0 0 0 3px rgba(129,92,36,.12)}
 .field__err{font-size:12px;color:var(--red);min-height:0}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:0 0 18px}
@@ -392,8 +422,13 @@ ul{margin:0;padding:0;list-style:none}
   .main-nav>a{display:block;padding:14px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:26px;line-height:1.2;font-weight:500;color:var(--ink)}
   .nav-meta.is-open{position:fixed;bottom:92px;left:24px;right:24px;z-index:61;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
   .nav-meta.is-open a{display:inline-flex;font-size:14px}
-  .promo{grid-template-columns:1fr}
-  .promo__img{min-height:260px;order:-1}
+  .promo{min-height:0;display:block}
+  .promo-media{position:relative;inset:auto;width:100%;height:300px;z-index:0;-webkit-mask-image:none;mask-image:none}
+  .promo-media::after{background:linear-gradient(180deg,rgba(18,19,21,.2) 0%,rgba(18,19,21,.5) 60%,rgba(18,19,21,.98) 100%)}
+  .promo-media img{object-position:50% 42%}
+  .promo-inner{padding-top:30px;padding-bottom:60px}
+  .promo-text{max-width:640px}
+  .promo-actions{gap:16px 24px}
   .contact-card--photo{grid-template-columns:200px minmax(0,1fr)}
   .contacts{grid-template-columns:1fr}
   .model-layout{grid-template-columns:1fr;gap:28px}
@@ -429,6 +464,17 @@ ul{margin:0;padding:0;list-style:none}
   .modal__body{padding:22px 18px}
   .pdf-band{padding:22px}
   .faq-item summary{font-size:19px;padding:16px 46px 16px 16px}
+  .promo-text h2{max-width:none}
+  .promo-text>p:not(.eyebrow){max-width:none}
+  .promo-media{height:230px}
+  .promo-media::after{background:linear-gradient(180deg,rgba(18,19,21,.25) 0%,rgba(18,19,21,.55) 62%,rgba(18,19,21,.98) 100%)}
+  .promo-media img{object-position:50% 46%}
+  .promo-inner{padding-top:26px;padding-bottom:52px}
+  .promo-gifts{gap:8px}
+  .promo-gifts li{width:100%;justify-content:flex-start;background:rgba(247,244,238,.05)}
+  .promo-actions{flex-direction:column;align-items:stretch;gap:16px}
+  .promo-actions .btn{width:100%}
+  .promo-phone{align-self:flex-start}
   .contact-card--photo{grid-template-columns:1fr;gap:0;padding:0}
   .contact-card__media{width:100%;aspect-ratio:16/10}
   .contact-card__body{padding:20px}
