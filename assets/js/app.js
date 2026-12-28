@@ -9,6 +9,42 @@
   const MODEL_PREFIX = { vertical: 'Вертикальный', horizontal: 'Горизонтальный', carved: 'Резной' };
   const modelTitle = (p) => `${MODEL_PREFIX[p.category] || p.type || 'Модель'} ${String(p.code || '').split('-').pop()}`;
 
+  /* ---------- Ленивая загрузка данных (каталог 641 КБ не грузим на каждой странице) ---------- */
+  const loadScript = (src) => {
+    if (document.querySelector(`script[src="${src}"]`)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  };
+  let catalog = window.GRAAL_CATALOG || null;
+  let byId = new Map();
+  const rebuildById = () => { byId = new Map((catalog?.products || []).map((p) => [p.id, p])); };
+  rebuildById();
+  let catalogPromise = null;
+  const ensureCatalog = () => {
+    if (catalog) return Promise.resolve(catalog);
+    if (!catalogPromise) {
+      catalogPromise = loadScript(BASE + 'assets/js/catalog-data.js').then(() => {
+        catalog = window.GRAAL_CATALOG || null;
+        rebuildById();
+        return catalog;
+      });
+    }
+    return catalogPromise;
+  };
+  let worksPromise = null;
+  const ensureWorks = () => {
+    if (window.GRAAL_WORKS) return Promise.resolve(window.GRAAL_WORKS);
+    if (!worksPromise) {
+      worksPromise = loadScript(BASE + 'assets/js/works-data.js').then(() => window.GRAAL_WORKS);
+    }
+    return worksPromise;
+  };
+
   /* ---------- Шапка и мобильное меню ---------- */
   const header = $('.site-header');
   const onScroll = () => header && header.classList.toggle('is-solid', window.scrollY > 20);
@@ -33,7 +69,6 @@
   if (burger && nav) {
     burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
     window.addEventListener('resize', () => { if (window.innerWidth > 960) setMenu(false); });
   }
 
@@ -51,16 +86,13 @@
     $$('.modal.is-open').forEach((m) => { m.classList.remove('is-open'); m.setAttribute('aria-hidden', 'true'); });
     refreshBodyLock();
   };
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-modal-close]') || e.target.classList.contains('modal')) closeModals();
-    const trigger = e.target.closest('[data-modal]');
-    if (trigger && !e.target.closest('[data-quick-view]')) openModal('modal-' + trigger.dataset.modal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    setMenu(false);
+    closeModals();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); });
 
   /* ---------- Быстрый просмотр модели ---------- */
-  const catalog = window.GRAAL_CATALOG;
-  const byId = new Map((catalog?.products || []).map((p) => [p.id, p]));
   const fillQuick = (p) => {
     const box = $('#modalQuick .quick');
     if (!box || !p) return;
@@ -73,16 +105,6 @@
     $('#quickOpen').href = BASE + 'models/' + p.id + '/';
     $('#quickRequest').dataset.product = p.code;
   };
-  document.addEventListener('click', (e) => {
-    const q = e.target.closest('[data-quick-view]');
-    if (!q) return;
-    if (e.target.closest('[data-compare]')) return;
-    const link = e.target.closest('a');
-    if (link && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1)) return;
-    if (link) e.preventDefault();
-    const p = byId.get(q.dataset.quickView);
-    if (p) { fillQuick(p); openModal('modalQuick'); }
-  });
 
   /* ---------- Подбор модели ---------- */
   let quiz = { purpose: '', kind: '', mood: '' };
@@ -92,18 +114,8 @@
     const bar = $('#quizProgress');
     if (bar) bar.textContent = `Шаг ${n} из 3`;
   };
-  document.addEventListener('click', (e) => {
-    const open = e.target.closest('[data-quiz-open]');
-    if (open) { quiz = { purpose:'', kind:'', mood:'' }; showQuizStep(1); openModal('modalQuiz'); return; }
-    const opt = e.target.closest('[data-quiz-opt]');
-    if (!opt) return;
-    const step = Number(opt.closest('[data-quiz-step]').dataset.quizStep);
-    const group = ['purpose', 'kind', 'mood'][step - 1];
-    quiz[group] = opt.dataset.quizOpt;
-    $$( '[data-quiz-opt]', opt.closest('[data-quiz-step]')).forEach((b) => b.classList.toggle('is-selected', b === opt));
-    if (step < 3) showQuizStep(step + 1); else showQuizResult();
-  });
-  const showQuizResult = () => {
+  const showQuizResult = async () => {
+    await ensureCatalog();
     const products = (catalog?.products || []).slice();
     let pool = products;
     if (quiz.kind === 'vertical') pool = products.filter((p) => p.category === 'vertical');
@@ -136,27 +148,6 @@
       b.setAttribute('aria-pressed', String(compare.includes(b.dataset.compare)));
     });
   };
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-compare]');
-    if (b) {
-      const id = b.dataset.compare;
-      if (compare.includes(id)) compare = compare.filter((x) => x !== id);
-      else if (compare.length < 3) compare.push(id);
-      else compare = [...compare.slice(1), id];
-      syncCompare();
-      return;
-    }
-    const rm = e.target.closest('[data-compare-remove]');
-    if (rm) { compare = compare.filter((x) => x !== rm.dataset.compareRemove); syncCompare(); return; }
-    if (e.target.closest('[data-compare-open]')) {
-      const box = $('#compareBody');
-      if (box) box.innerHTML = compare.map((id) => {
-        const p = byId.get(id); if (!p) return '';
-        return `<div><img src="${esc(BASE + p.images[0].src)}" alt="${esc(p.images[0].alt)}" loading="lazy" style="aspect-ratio:3/4;object-fit:contain;background:#efeae0;padding:10px;width:100%"><h4 style="margin:10px 0 6px;font-size:20px">${esc(modelTitle(p))}</h4><a class="link-arrow" href="${esc(BASE)}models/${esc(p.id)}/">Открыть карточку</a></div>`;
-      }).join('');
-      openModal('modalCompare');
-    }
-  });
   if (tray) syncCompare();
 
   /* ---------- Каталог 428 моделей ---------- */
@@ -207,30 +198,14 @@
     const more = $('#catalogMore'); if (more) more.hidden = list.length <= catState.limit;
     updateChips(); syncControls();
   }
+  let catSearch = null;
   if (grid) {
     const params = new URLSearchParams(location.search);
     if (params.has('cat')) catState.cat = params.get('cat');
     if (params.has('q')) catState.q = params.get('q');
-    const search = $('#catSearch');
-    if (search) { search.value = catState.q; search.addEventListener('input', () => { catState.q = search.value; renderCatalog(true); }); }
-    document.addEventListener('click', (e) => {
-      const tab = e.target.closest('[data-cat-tab]');
-      if (tab) { catState.cat = tab.dataset.catTab; renderCatalog(true); return; }
-      const cl = e.target.closest('[data-clear]');
-      if (cl) {
-        const k = cl.dataset.clear;
-        catState[k] = k === 'cat' ? 'all' : '';
-        if (k === 'q' && search) search.value = '';
-        renderCatalog(true); return;
-      }
-      if (e.target.closest('#catalogMoreBtn')) { catState.limit += 48; renderCatalog(); }
-      if (e.target.closest('#catalogReset')) {
-        catState = { cat:'all', q:'', limit:36 };
-        if (search) search.value = '';
-        renderCatalog(true);
-      }
-    });
-    renderCatalog(true);
+    catSearch = $('#catSearch');
+    if (catSearch) { catSearch.value = catState.q; catSearch.addEventListener('input', () => { catState.q = catSearch.value; renderCatalog(true); }); }
+    ensureCatalog().then(() => renderCatalog(true));
   }
 
   /* ---------- Подстановка модели в форму ---------- */
@@ -242,9 +217,85 @@
     if (req) req.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => { const n = $('#f-name'); if (n) n.focus({ preventScroll: true }); }, 450);
   };
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-product]');
-    if (b) setProduct(b.dataset.product);
+
+  /* ---------- Единый делегированный обработчик кликов (было 6 document.addEventListener('click')) ---------- */
+  document.addEventListener('click', async (e) => {
+    // Модалки: закрытие и открытие
+    if (e.target.closest('[data-modal-close]') || e.target.classList.contains('modal')) closeModals();
+    const trigger = e.target.closest('[data-modal]');
+    if (trigger && !e.target.closest('[data-quick-view]')) openModal('modal-' + trigger.dataset.modal);
+
+    // Быстрый просмотр
+    const q = e.target.closest('[data-quick-view]');
+    if (q) {
+      if (e.target.closest('[data-compare]')) return;
+      const link = e.target.closest('a');
+      if (link && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1)) return;
+      if (link) e.preventDefault();
+      await ensureCatalog();
+      const p = byId.get(q.dataset.quickView);
+      if (p) { fillQuick(p); openModal('modalQuick'); }
+      return;
+    }
+
+    // Подбор модели (квиз)
+    const quizOpen = e.target.closest('[data-quiz-open]');
+    if (quizOpen) { quiz = { purpose:'', kind:'', mood:'' }; showQuizStep(1); openModal('modalQuiz'); return; }
+    const quizOpt = e.target.closest('[data-quiz-opt]');
+    if (quizOpt) {
+      const step = Number(quizOpt.closest('[data-quiz-step]').dataset.quizStep);
+      const group = ['purpose', 'kind', 'mood'][step - 1];
+      quiz[group] = quizOpt.dataset.quizOpt;
+      $$('[data-quiz-opt]', quizOpt.closest('[data-quiz-step]')).forEach((b) => b.classList.toggle('is-selected', b === quizOpt));
+      if (step < 3) showQuizStep(step + 1); else await showQuizResult();
+      return;
+    }
+
+    // Сравнение
+    const cmpBtn = e.target.closest('button[data-compare]');
+    if (cmpBtn) {
+      const id = cmpBtn.dataset.compare;
+      if (compare.includes(id)) compare = compare.filter((x) => x !== id);
+      else if (compare.length < 3) compare.push(id);
+      else compare = [...compare.slice(1), id];
+      if (!catalog) await ensureCatalog();
+      syncCompare();
+      return;
+    }
+    const cmpRemove = e.target.closest('[data-compare-remove]');
+    if (cmpRemove) { compare = compare.filter((x) => x !== cmpRemove.dataset.compareRemove); syncCompare(); return; }
+    if (e.target.closest('[data-compare-open]')) {
+      await ensureCatalog();
+      syncCompare();
+      const box = $('#compareBody');
+      if (box) box.innerHTML = compare.map((id) => {
+        const p = byId.get(id); if (!p) return '';
+        return `<div><img class="compare-item__img" src="${esc(BASE + p.images[0].src)}" alt="${esc(p.images[0].alt)}" loading="lazy"><h4 class="compare-item__title">${esc(modelTitle(p))}</h4><a class="link-arrow" href="${esc(BASE)}models/${esc(p.id)}/">Открыть карточку</a></div>`;
+      }).join('');
+      openModal('modalCompare');
+      return;
+    }
+
+    // Каталог: вкладки, чипы, «показать ещё», сброс
+    const tab = e.target.closest('[data-cat-tab]');
+    if (tab) { catState.cat = tab.dataset.catTab; renderCatalog(true); return; }
+    const clear = e.target.closest('[data-clear]');
+    if (clear) {
+      const k = clear.dataset.clear;
+      catState[k] = k === 'cat' ? 'all' : '';
+      if (k === 'q' && catSearch) catSearch.value = '';
+      renderCatalog(true); return;
+    }
+    if (e.target.closest('#catalogMoreBtn')) { catState.limit += 48; renderCatalog(); return; }
+    if (e.target.closest('#catalogReset')) {
+      catState = { cat:'all', q:'', limit:36 };
+      if (catSearch) catSearch.value = '';
+      renderCatalog(true); return;
+    }
+
+    // Подстановка модели в форму
+    const prod = e.target.closest('[data-product]');
+    if (prod) setProduct(prod.dataset.product);
   });
 
   /* ---------- Валидация и отправка формы ---------- */
@@ -370,47 +421,49 @@
   const lbOpen = (list, idx, trigger) => { lbList = list; lbIdx = idx; lbTrigger = trigger; lbRender(); lb?.classList.add('is-open'); lb?.setAttribute('aria-hidden','false'); refreshBodyLock(); $('.lightbox__close', lb)?.focus(); };
   const lbClose = () => { lb?.classList.remove('is-open'); lb?.setAttribute('aria-hidden','true'); refreshBodyLock(); lbTrigger?.focus(); };
   if (wg && lb) {
-    const works = window.GRAAL_WORKS?.items || [];
-    const applyFilter = (f, updateUrl = true) => {
-      const btn = $$('[data-filter]').find((x) => x.dataset.filter === f);
-      $$('[data-filter]').forEach((x) => x.classList.toggle('is-active', x === btn));
-      const list = f === 'all' ? works : works.filter((w) => w.category === f);
-      wg.innerHTML = list.map((w) => `<figure class="work-card" data-cat="${esc(w.category)}"><a href="${esc(BASE + w.full)}" data-lightbox-item="${esc(w.id)}"><img src="${esc(BASE + w.thumb)}" alt="${esc(w.alt)}" loading="lazy" width="${w.width}" height="${w.height}"><figcaption>${esc(w.title)}</figcaption></a></figure>`).join('');
-      const c = $('[data-wg-count], [data-gallery-count], .works-toolbar__count');
-      if (c) c.textContent = String(list.length);
-      const h = $('[data-wg-heading]');
-      if (h) h.textContent = btn?.dataset.label || (f === 'all' ? 'Все работы' : btn?.textContent.replace(/\s*\d+\s*$/, '').trim() || '');
-      const emp = $('[data-wg-empty], [data-gallery-empty]'); if (emp) emp.hidden = list.length > 0;
-      if (updateUrl) {
-        const u = new URL(location.href);
-        if (f === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', f);
-        history.replaceState(null, '', u.pathname + u.search + u.hash);
-      }
-    };
-    $$('[data-filter]').forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.filter)));
-    const initialCat = new URLSearchParams(location.search).get('cat');
-    const initialBtn = $$('[data-filter]').find((b) => b.dataset.filter === initialCat) || $$('[data-filter]')[0];
-    if (initialBtn) applyFilter(initialBtn.dataset.filter, false);
-    wg.addEventListener('click', (e) => {
-      const a = e.target.closest('a[data-lightbox-item]');
-      if (!a) return;
-      e.preventDefault();
-      const visible = $$('a[data-lightbox-item]', wg);
-      const list = visible.map((x) => {
-        const w = works.find((y) => y.id === x.dataset.lightboxItem);
-        return w ? { ...w, full: BASE + w.full, thumb: BASE + w.thumb } : null;
-      }).filter(Boolean);
-      lbOpen(list, visible.indexOf(a), a);
-    });
-    $('.lightbox__nav--next', lb)?.addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbList.length; lbRender(); });
-    $('.lightbox__nav--prev', lb)?.addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; lbRender(); });
-    $('.lightbox__close', lb)?.addEventListener('click', lbClose);
-    lb.addEventListener('click', (e) => { if (e.target === lb) lbClose(); });
-    document.addEventListener('keydown', (e) => {
-      if (!lb.classList.contains('is-open')) return;
-      if (e.key === 'Escape') lbClose();
-      if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbList.length; lbRender(); }
-      if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; lbRender(); }
+    ensureWorks().then(() => {
+      const works = window.GRAAL_WORKS?.items || [];
+      const applyFilter = (f, updateUrl = true) => {
+        const btn = $$('[data-filter]').find((x) => x.dataset.filter === f);
+        $$('[data-filter]').forEach((x) => x.classList.toggle('is-active', x === btn));
+        const list = f === 'all' ? works : works.filter((w) => w.category === f);
+        wg.innerHTML = list.map((w) => `<figure class="work-card" data-cat="${esc(w.category)}"><a href="${esc(BASE + w.full)}" data-lightbox-item="${esc(w.id)}"><img src="${esc(BASE + w.thumb)}" alt="${esc(w.alt)}" loading="lazy" width="${w.width}" height="${w.height}"><figcaption>${esc(w.title)}</figcaption></a></figure>`).join('');
+        const c = $('[data-wg-count], [data-gallery-count], .works-toolbar__count');
+        if (c) c.textContent = String(list.length);
+        const h = $('[data-wg-heading]');
+        if (h) h.textContent = btn?.dataset.label || (f === 'all' ? 'Все работы' : btn?.textContent.replace(/\s*\d+\s*$/, '').trim() || '');
+        const emp = $('[data-wg-empty], [data-gallery-empty]'); if (emp) emp.hidden = list.length > 0;
+        if (updateUrl) {
+          const u = new URL(location.href);
+          if (f === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', f);
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        }
+      };
+      $$('[data-filter]').forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.filter)));
+      const initialCat = new URLSearchParams(location.search).get('cat');
+      const initialBtn = $$('[data-filter]').find((b) => b.dataset.filter === initialCat) || $$('[data-filter]')[0];
+      if (initialBtn) applyFilter(initialBtn.dataset.filter, false);
+      wg.addEventListener('click', (e) => {
+        const a = e.target.closest('a[data-lightbox-item]');
+        if (!a) return;
+        e.preventDefault();
+        const visible = $$('a[data-lightbox-item]', wg);
+        const list = visible.map((x) => {
+          const w = works.find((y) => y.id === x.dataset.lightboxItem);
+          return w ? { ...w, full: BASE + w.full, thumb: BASE + w.thumb } : null;
+        }).filter(Boolean);
+        lbOpen(list, visible.indexOf(a), a);
+      });
+      $('.lightbox__nav--next', lb)?.addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbList.length; lbRender(); });
+      $('.lightbox__nav--prev', lb)?.addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; lbRender(); });
+      $('.lightbox__close', lb)?.addEventListener('click', lbClose);
+      lb.addEventListener('click', (e) => { if (e.target === lb) lbClose(); });
+      document.addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('is-open')) return;
+        if (e.key === 'Escape') lbClose();
+        if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbList.length; lbRender(); }
+        if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; lbRender(); }
+      });
     });
   }
 

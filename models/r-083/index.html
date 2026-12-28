@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://xn--33-6kcan4c6a7g.xn--p1ai/assets/img/og/og-cover.jpg">
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://xn--33-6kcan4c6a7g.xn--p1ai/"}, {"@type": "ListItem", "position": 2, "name": "Каталог", "item": "https://xn--33-6kcan4c6a7g.xn--p1ai/catalog/"}, {"@type": "ListItem", "position": 3, "name": "Резные памятники", "item": "https://xn--33-6kcan4c6a7g.xn--p1ai/catalog/reznye/"}, {"@type": "ListItem", "position": 4, "name": "Р-083", "item": "https://xn--33-6kcan4c6a7g.xn--p1ai/models/r-083/"}]}, {"@context": "https://schema.org", "@type": "Product", "name": "Резной 083", "sku": "Р-083", "image": "https://xn--33-6kcan4c6a7g.xn--p1ai/assets/img/catalog/r-083.webp", "description": "Модель Р-083 из каталога гранитной мастерской «ГраалЬ». Стоимость и размеры уточняем при заказе.", "brand": {"@type": "Brand", "name": "ГраалЬ"}, "category": "Резная модель", "offers": {"@type": "Offer", "url": "https://xn--33-6kcan4c6a7g.xn--p1ai/models/r-083/", "priceCurrency": "RUB", "availability": "https://schema.org/InStock", "seller": {"@type": "Organization", "name": "Гранитная мастерская «ГраалЬ»"}}}]</script>
 </head>
 <body data-base="../../">
@@ -62,9 +62,9 @@
       </dl>
       <h2>Что входит в комплект</h2>
       <ul class="model-list"><li>Резная стела</li><li>Подставка (тумба)</li><li>Цветник</li><li>Гравировка</li><li>Установка</li></ul>
-      <div class="hero__cta" style="margin-bottom:20px"><button type="button" class="btn btn--gold" data-product="Р-083">Рассчитать эту модель</button>
+      <div class="hero__cta mb-20"><button type="button" class="btn btn--gold" data-product="Р-083">Рассчитать эту модель</button>
         <a class="btn btn--ghost" href="../../catalog/">Весь каталог</a></div>
-      <p style="font-size:13px;color:var(--muted)">Цена и размеры по конкретной модели не указаны в исходных PDF-каталогах — рассчитываем индивидуально после уточнения камня, размера и оформления.</p>
+      <p class="model-note">Цена и размеры по конкретной модели не указаны в исходных PDF-каталогах — рассчитываем индивидуально после уточнения камня, размера и оформления.</p>
     </div>
   </div>
 </div></section>
@@ -149,7 +149,7 @@
       <div class="request-card">
   <p class="eyebrow">Заявка</p>
   <h3>Рассчитаем стоимость</h3>
-  <p style="color:var(--muted);font-size:14px">Оставьте контакт — перезвоним, уточним детали и назовём точную цену.</p>
+  <p class="form-note">Оставьте контакт — перезвоним, уточним детали и назовём точную цену.</p>
   <form data-request-form data-endpoint="https://formsubmit.co/ajax/Ravrilov.mixail2015@mail.ru" novalidate>
     <div class="honeypot"><input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Служебное поле"></div>
     <div class="form-grid">
@@ -172,7 +172,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
-      <div><div class="footer-brand">ГРААЛЬ</div><p style="font-size:13.5px;max-width:34ch">Памятники и мемориальные комплексы из гранита. Петушки, Покров, Владимирская область.</p></div>
+      <div><div class="footer-brand">ГРААЛЬ</div><p class="footer-desc">Памятники и мемориальные комплексы из гранита. Петушки, Покров, Владимирская область.</p></div>
       <div><h2 class="footer-title">Разделы</h2><ul>
         <li><a href="../../catalog/">Каталог</a></li>
         <li><a href="../../raboty/">Наши работы</a></li>
@@ -202,7 +202,7 @@
     <div class="modal__body"><div class="quick">
       <div class="quick__img"><img id="quickImg" src="" alt="" width="520" height="760"></div>
       <div class="quick__info"><p class="eyebrow">Модель <span id="quickCode"></span></p><h3 id="quickTitle">Модель памятника</h3>
-        <p style="font-size:13px;color:var(--gold);font-weight:700" id="quickMeta"></p>
+        <p class="quick-meta" id="quickMeta"></p>
         <ul class="quick__list" id="quickList"></ul>
         <div class="quick__actions"><button type="button" class="btn btn--gold" id="quickRequest" data-product="">Оставить заявку</button><a class="btn btn--ghost" id="quickOpen" href="../../catalog/">Открыть карточку</a></div>
       </div>
@@ -212,34 +212,34 @@
 <div class="modal" id="modalQuiz" role="dialog" aria-modal="true" aria-labelledby="quizTitle" aria-hidden="true">
   <div class="modal__panel modal__panel--sm"><button type="button" class="modal__close" data-modal-close aria-label="Закрыть">×</button>
     <div class="modal__body">
-      <p class="eyebrow">Подбор памятника</p><h3 id="quizTitle" style="font-size:34px;margin-bottom:8px">Подберём модель за 30 секунд</h3>
+      <p class="eyebrow">Подбор памятника</p><h3 id="quizTitle" class="modal-title">Подберём модель за 30 секунд</h3>
       <p id="quizProgress" class="quiz__step">Шаг 1 из 3</p>
-      <div data-quiz-step="1"><p style="font-weight:700;margin-top:16px">Для кого памятник?</p><div class="quiz__opts">
+      <div data-quiz-step="1"><p class="quiz-q">Для кого памятник?</p><div class="quiz__opts">
         <button type="button" class="quiz__opt" data-quiz-opt="single">Одиночный</button>
         <button type="button" class="quiz__opt" data-quiz-opt="double">Двойной / семейный</button>
         <button type="button" class="quiz__opt" data-quiz-opt="complex">Мемориальный комплекс</button>
       </div></div>
-      <div data-quiz-step="2" hidden><p style="font-weight:700;margin-top:16px">Какая форма ближе?</p><div class="quiz__opts">
+      <div data-quiz-step="2" hidden><p class="quiz-q">Какая форма ближе?</p><div class="quiz__opts">
         <button type="button" class="quiz__opt" data-quiz-opt="vertical">Вертикальная стела</button>
         <button type="button" class="quiz__opt" data-quiz-opt="horizontal">Горизонтальная стела</button>
         <button type="button" class="quiz__opt" data-quiz-opt="carved">Резная композиция</button>
       </div></div>
-      <div data-quiz-step="3" hidden><p style="font-weight:700;margin-top:16px">Какое оформление предпочитаете?</p><div class="quiz__opts">
+      <div data-quiz-step="3" hidden><p class="quiz-q">Какое оформление предпочитаете?</p><div class="quiz__opts">
         <button type="button" class="quiz__opt" data-quiz-opt="classic">Строгое, классическое</button>
         <button type="button" class="quiz__opt" data-quiz-opt="carved">С резьбой и символами</button>
         <button type="button" class="quiz__opt" data-quiz-opt="any">Покажите любое</button>
       </div></div>
-      <div data-quiz-step="4" hidden><p style="font-weight:700;margin-top:16px">Три модели, с которых можно начать</p><div class="quiz__results" id="quizResults"></div>
-        <p style="margin-top:18px;font-size:13px;color:var(--muted)">Точный размер, камень и стоимость уточним при звонке — в каталогах PDF цены не указаны.</p>
-        <a class="btn btn--gold btn--sm" href="../../catalog/" style="margin-top:6px">Открыть каталог</a>
+      <div data-quiz-step="4" hidden><p class="quiz-q">Три модели, с которых можно начать</p><div class="quiz__results" id="quizResults"></div>
+        <p class="modal-note">Точный размер, камень и стоимость уточним при звонке — в каталогах PDF цены не указаны.</p>
+        <a class="btn btn--gold btn--sm mt-6" href="../../catalog/" >Открыть каталог</a>
       </div>
     </div>
   </div>
 </div>
 <div class="modal" id="modalCompare" role="dialog" aria-modal="true" aria-labelledby="compareTitle" aria-hidden="true">
   <div class="modal__panel"><button type="button" class="modal__close" data-modal-close aria-label="Закрыть">×</button>
-    <div class="modal__body"><p class="eyebrow">Сравнение</p><h3 id="compareTitle" style="font-size:34px;margin-bottom:20px">Выбранные модели</h3>
-      <div id="compareBody" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"></div></div>
+    <div class="modal__body"><p class="eyebrow">Сравнение</p><h3 id="compareTitle" class="compare-title">Выбранные модели</h3>
+      <div id="compareBody" class="compare-grid"></div></div>
   </div>
 </div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" aria-hidden="true">
@@ -253,8 +253,6 @@
   <div class="compare-tray__items" id="compareItems"></div>
   <button type="button" class="btn btn--gold btn--sm" data-compare-open>Сравнить</button>
 </div>
-<script src="../../assets/js/catalog-data.js"></script>
-<script src="../../assets/js/works-data.js"></script>
 <script src="../../assets/js/app.js"></script>
 </body>
 </html>
