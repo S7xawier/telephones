@@ -159,32 +159,6 @@
     $('#quickRequest').dataset.product = p.code;
   };
 
-  /* ---------- Подбор модели ---------- */
-  let quiz = { purpose: '', kind: '', mood: '' };
-  const quizSteps = $$('[data-quiz-step]');
-  const showQuizStep = (n) => {
-    quizSteps.forEach((el) => { el.hidden = Number(el.dataset.quizStep) !== n; });
-    const bar = $('#quizProgress');
-    if (bar) bar.textContent = `Шаг ${n} из 3`;
-  };
-  const showQuizResult = async () => {
-    await ensureCatalog();
-    const products = (catalog?.products || []).slice();
-    let pool = products;
-    if (quiz.kind === 'vertical') pool = products.filter((p) => p.category === 'vertical');
-    else if (quiz.kind === 'horizontal') pool = products.filter((p) => p.category === 'horizontal');
-    else if (quiz.kind === 'carved') pool = products.filter((p) => p.category === 'carved');
-    if (quiz.purpose === 'double') pool = pool.filter((p) => p.category === 'horizontal' || p.code.startsWith('Р-'));
-    if (quiz.mood === 'classic') pool = pool.filter((p) => p.category !== 'carved');
-    if (quiz.mood === 'carved') pool = pool.filter((p) => p.category === 'carved');
-    if (!pool.length) pool = products;
-    const picks = pool.filter((_, i) => i % Math.max(1, Math.floor(pool.length / 3)) === 0).slice(0, 3);
-    const box = $('#quizResults');
-    if (box) box.innerHTML = picks.map(cardHTML).join('');
-    showQuizStep(4);
-    goal('quiz_gotovo');
-  };
-
   /* ---------- Сравнение моделей ---------- */
   let compare = [];
   const tray = $('#compareTray');
@@ -300,19 +274,6 @@
       await ensureCatalog();
       const p = byId.get(q.dataset.quickView);
       if (p) { fillQuick(p); openModal('modalQuick'); }
-      return;
-    }
-
-    // Подбор модели (квиз)
-    const quizOpen = e.target.closest('[data-quiz-open]');
-    if (quizOpen) { quiz = { purpose:'', kind:'', mood:'' }; showQuizStep(1); openModal('modalQuiz'); goal('quiz_start'); return; }
-    const quizOpt = e.target.closest('[data-quiz-opt]');
-    if (quizOpt) {
-      const step = Number(quizOpt.closest('[data-quiz-step]').dataset.quizStep);
-      const group = ['purpose', 'kind', 'mood'][step - 1];
-      quiz[group] = quizOpt.dataset.quizOpt;
-      $$('[data-quiz-opt]', quizOpt.closest('[data-quiz-step]')).forEach((b) => b.classList.toggle('is-selected', b === quizOpt));
-      if (step < 3) showQuizStep(step + 1); else await showQuizResult();
       return;
     }
 

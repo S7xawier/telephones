@@ -245,12 +245,6 @@ ul{margin:0;padding:0;list-style:none}
 .quick__list li{padding:7px 0 7px 20px;position:relative;border-bottom:1px solid var(--line);font-size:13.5px}
 .quick__list li::before{content:'◆';position:absolute;left:0;top:9px;font-size:7px;color:var(--gold)}
 .quick__actions{display:flex;gap:10px;flex-wrap:wrap}
-.quiz__step{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
-.quiz__opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
-.quiz__opt{padding:16px;border:1px solid var(--line);background:var(--white);text-align:left;font-size:14px;font-weight:600;transition:all .2s}
-.quiz__opt:hover,.quiz__opt.is-selected{border-color:var(--gold);background:rgba(129,92,36,.08)}
-.quiz__results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.quiz__results .mcard__media{aspect-ratio:3/4}
 
 /* Лайтбокс */
 .lightbox{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;background:rgba(10,12,14,.94);padding:56px 20px}
@@ -401,7 +395,6 @@ ul{margin:0;padding:0;list-style:none}
 .compare-tray__item button{border:0;background:none;color:#d9b77c;font-size:15px;padding:0}
 
 /* Утилиты вместо инлайн-стилей (было 6 424 style="" на 459 страницах) */
-.quiz-q{font-weight:700;margin-top:16px}
 .form-note{color:var(--muted);font-size:14px}
 .footer-desc{font-size:13.5px;max-width:34ch}
 .quick-meta{font-size:13px;color:var(--gold);font-weight:700}
@@ -480,8 +473,7 @@ ul{margin:0;padding:0;list-style:none}
   .form-grid{grid-template-columns:1fr}
   .quick,.category-hero{grid-template-columns:1fr}
   .quick__img{max-height:320px}
-  .quiz__results{grid-template-columns:repeat(2,1fr)}
-  .model-specs{grid-template-columns:1fr 1fr}
+    .model-specs{grid-template-columns:1fr 1fr}
   .footer-grid{grid-template-columns:1fr}
   .footer-bottom{padding-bottom:76px}
   .mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--paper);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
