@@ -328,6 +328,8 @@ ul{margin:0;padding:0;list-style:none}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field--full{grid-column:1/-1}
 .request-card .field--full{grid-column:auto}
+.request-card form,.request-card .form-grid,.request-card .field textarea{flex:none}
+.request-card .field textarea{height:76px}
 .field label{font-size:12.5px;font-weight:700;color:var(--ink)}
 .field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);font-size:14px;color:var(--ink)}
 .field textarea{min-height:76px;resize:vertical}
