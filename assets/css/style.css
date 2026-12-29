@@ -120,8 +120,6 @@ ul{margin:0;padding:0;list-style:none}
 .hero h1{color:#fbf9f5;margin:22px 0 0;max-width:15ch;font-size:clamp(2.6rem,5.6vw,4.6rem);line-height:1.01;letter-spacing:-.015em;text-wrap:balance}
 .hero .eyebrow{color:var(--gold-light)}
 .hero__sub{margin:26px 0 0;max-width:52ch;font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.65;color:rgba(247,244,238,.78)}
-.hero__price{margin:18px 0 0;font-size:14.5px;font-weight:600;letter-spacing:.02em;color:rgba(247,244,238,.92)}
-.hero__price b{color:var(--gold-light);font-weight:700}
 .hero__cta{margin-top:36px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .hero__trust{display:flex;flex-wrap:wrap;gap:12px 28px;max-width:760px;margin-top:46px;font-size:13.5px;font-weight:500;color:rgba(247,244,238,.72)}
 .hero__trust li{display:inline-flex;align-items:center;gap:8px}

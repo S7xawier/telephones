@@ -16,23 +16,13 @@
         Впишите номер (например, 12345678) — счётчик включится на всех
         страницах сам, цели уже настроены ниже (goal(...)).
         Создать счётчик: https://metrika.yandex.ru/ → «Добавить счётчик».
-     2) PRICE_FROM — цены «от» по категориям каталога, в рублях.
-        Это ориентиры со старого сайта. Меняете здесь — обновляется
-        везде: в каталоге, на карточках моделей, на главной.
-     3) FORMS_ENDPOINT — куда уходят заявки: свой send.php на хостинге
+     2) FORMS_ENDPOINT — куда уходят заявки: свой send.php на хостинге
         (письмо на почту + резервный лог в leads/leads.jsonl). Если он
         недоступен, форма автоматически уходит на FormSubmit.
      ============================================================ */
   const METRIKA_ID = 0;
-  const PRICE_FROM = { vertical: 25000, horizontal: 42000, carved: 25000 };
   const FORMS_ENDPOINT = '/send.php';
   const FORMS_ENDPOINT_FALLBACK = 'https://formsubmit.co/ajax/Ravrilov.mixail2015@mail.ru';
-
-  const fmtPrice = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  const priceLabel = (p) => {
-    const v = PRICE_FROM[p?.category];
-    return v ? `от ${fmtPrice(v)} ₽` : (p?.priceNote || 'Стоимость по запросу');
-  };
 
   /* ---------- Яндекс.Метрика ---------- */
   const goal = (name, data) => {
@@ -71,16 +61,6 @@
   } catch (e) { /* приватный режим — работаем без UTM */ }
   const utmText = () => Object.entries(utm).map(([k, v]) => `${k}=${v}`).join(', ');
 
-  /* ---------- Цены «от» на статичных карточках ---------- */
-  const fillPrices = (root = document) => {
-    $$('[data-price-from]', root).forEach((el) => {
-      if (el.dataset.priceFilled) return;
-      const holder = el.dataset.cat ? el : el.closest('[data-cat]');
-      const cat = holder?.dataset.cat || '';
-      el.textContent = priceLabel({ category: cat, priceNote: el.textContent.trim() });
-      el.dataset.priceFilled = '1';
-    });
-  };
 
   /* ---------- Ленивая загрузка данных (каталог 641 КБ не грузим на каждой странице) ---------- */
   const loadScript = (src) => {
@@ -173,7 +153,7 @@
     $('#quickImg').alt = p.images[0].alt;
     $('#quickCode').textContent = p.code;
     $('#quickTitle').textContent = modelTitle(p);
-    $('#quickMeta').textContent = `${p.term} · ${priceLabel(p)}`;
+    $('#quickMeta').textContent = `${p.term} · ${p.priceNote}`;
     $('#quickList').innerHTML = p.includes.map((x) => `<li>${esc(x)}</li>`).join('');
     $('#quickOpen').href = BASE + 'models/' + p.id + '/';
     $('#quickRequest').dataset.product = p.code;
@@ -236,7 +216,7 @@
       <div class="mcard__body">
         <h3 class="mcard__title"><a href="${esc(BASE)}models/${esc(p.id)}/">${esc(modelTitle(p))}</a></h3>
         <div class="mcard__foot">
-          <span class="mcard__price" data-price-from>${esc(priceLabel(p))}</span>
+          <span class="mcard__price">${esc(p.priceNote)}</span>
           <button type="button" class="mcard__compare" data-compare="${esc(p.id)}" aria-pressed="${compare.includes(p.id)}">≡ Сравнить</button>
         </div>
       </div>
@@ -258,7 +238,7 @@
     let list = (catalog?.products || []).slice();
     if (catState.cat !== 'all') list = list.filter((p) => p.category === catState.cat);
     const q = catState.q.trim().toLowerCase();
-    if (q) list = list.filter((p) => [p.code, modelTitle(p), priceLabel(p)].join(' ').toLowerCase().includes(q));
+    if (q) list = list.filter((p) => [p.code, modelTitle(p), p.priceNote].join(' ').toLowerCase().includes(q));
     return list;
   }
   function renderCatalog(reset = false) {
@@ -590,7 +570,4 @@
     if (link && tab.dataset.mapLink) link.href = tab.dataset.mapLink;
     if (frame) frame.title = 'Карта: ' + (tab.dataset.mapCaption || tab.textContent.trim());
   }));
-
-  /* ---------- Воронка: цены «от» на статичных карточках ---------- */
-  fillPrices();
 })();
