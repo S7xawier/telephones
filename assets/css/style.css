@@ -307,11 +307,9 @@ ul{margin:0;padding:0;list-style:none}
 .faq-item__body{padding:0 24px 22px;color:var(--muted);font-size:14.5px;border-top:1px solid var(--line);padding-top:16px}
 
 /* Контакты и форма */
-.contacts{display:grid;grid-template-columns:1fr;gap:28px;align-items:start}
-.contact-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.contacts{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.contact-cards{display:flex;flex-direction:column;gap:14px}
 .contact-cards>.contact-card{min-width:0}
-.contact-cards>.contact-card:not(.contact-card--photo){grid-column:1/-1}
-.contact-cards>.request-card,.contact-cards>.map-tabs,.contact-cards>.map-caption,.contact-cards>.map-frame,.contact-cards>.map-link{grid-column:1/-1}
 .contact-card{border:1px solid var(--line);background:var(--white);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .contact-card--photo{display:grid;grid-template-columns:176px minmax(0,1fr);gap:20px;align-items:center;padding:14px}
 .contact-card__media{aspect-ratio:4/3;overflow:hidden;background:var(--paper-2)}
@@ -323,7 +321,7 @@ ul{margin:0;padding:0;list-style:none}
 .contact-card h3{font-size:24px;margin-bottom:4px}
 .contact-card p{font-size:13.5px;color:var(--muted)}
 .contact-card__links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13.5px;font-weight:600}
-.request-card{padding:clamp(18px,2.5vw,28px);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.request-card{padding:clamp(18px,2.5vw,28px);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);height:auto;align-self:start;display:flex;flex-direction:column}
 .request-card h3{font-size:26px;margin-bottom:6px}
 .request-card form{display:flex;flex-direction:column}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:12px;margin:14px 0 12px}
@@ -454,7 +452,7 @@ ul{margin:0;padding:0;list-style:none}
   .promo-text{max-width:640px}
   .promo-actions{gap:16px 24px}
   .contact-card--photo{grid-template-columns:200px minmax(0,1fr)}
-  .contact-cards{grid-template-columns:1fr}
+  .contacts{grid-template-columns:1fr}
   .model-layout{grid-template-columns:1fr;gap:28px}
   .model-stage{max-height:520px}
   .pdf-band{grid-template-columns:1fr}
@@ -475,7 +473,6 @@ ul{margin:0;padding:0;list-style:none}
   .steps,.tiles-grid{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
   .request-card .field--full{grid-column:1/-1}
-  .contact-cards{grid-template-columns:1fr}
   .quick,.category-hero{grid-template-columns:1fr}
   .quick__img{max-height:320px}
     .model-specs{grid-template-columns:1fr 1fr}
