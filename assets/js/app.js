@@ -9,6 +9,79 @@
   const MODEL_PREFIX = { vertical: 'Вертикальный', horizontal: 'Горизонтальный', carved: 'Резной' };
   const modelTitle = (p) => `${MODEL_PREFIX[p.category] || p.type || 'Модель'} ${String(p.code || '').split('-').pop()}`;
 
+  /* ============================================================
+     ВОРОНКА — настройки в одном месте
+     ------------------------------------------------------------
+     1) METRIKA_ID — номер счётчика Яндекс.Метрики. 0 = выключен.
+        Впишите номер (например, 12345678) — счётчик включится на всех
+        страницах сам, цели уже настроены ниже (goal(...)).
+        Создать счётчик: https://metrika.yandex.ru/ → «Добавить счётчик».
+     2) PRICE_FROM — цены «от» по категориям каталога, в рублях.
+        Это ориентиры со старого сайта. Меняете здесь — обновляется
+        везде: в каталоге, на карточках моделей, на главной.
+     3) FORMS_ENDPOINT — куда уходят заявки: свой send.php на хостинге
+        (письмо на почту + резервный лог в leads/leads.jsonl). Если он
+        недоступен, форма автоматически уходит на FormSubmit.
+     ============================================================ */
+  const METRIKA_ID = 0;
+  const PRICE_FROM = { vertical: 25000, horizontal: 42000, carved: 25000 };
+  const FORMS_ENDPOINT = '/send.php';
+  const FORMS_ENDPOINT_FALLBACK = 'https://formsubmit.co/ajax/Ravrilov.mixail2015@mail.ru';
+
+  const fmtPrice = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const priceLabel = (p) => {
+    const v = PRICE_FROM[p?.category];
+    return v ? `от ${fmtPrice(v)} ₽` : (p?.priceNote || 'Стоимость по запросу');
+  };
+
+  /* ---------- Яндекс.Метрика ---------- */
+  const goal = (name, data) => {
+    try {
+      if (METRIKA_ID && typeof window.ym === 'function') window.ym(METRIKA_ID, 'reachGoal', name, data);
+    } catch (e) { /* Метрики нет — просто игнорируем */ }
+  };
+  if (METRIKA_ID) {
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = +new Date();
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://mc.yandex.ru/metrika/tag.js';
+    const first = document.getElementsByTagName('script')[0];
+    first.parentNode.insertBefore(tag, first);
+    window.ym(METRIKA_ID, 'init', {
+      clickmap: true,
+      trackLinks: true,
+      accurateTrackBounce: true,
+      webvisor: false, // поставьте true, чтобы смотреть записи визитов (Вебвизор)
+    });
+  }
+
+  /* ---------- Источник трафика (UTM) ---------- */
+  const UTM_KEYS = ['source', 'medium', 'campaign', 'term', 'content'];
+  const utm = {};
+  try {
+    const q = new URLSearchParams(window.location.search);
+    UTM_KEYS.forEach((k) => { const v = q.get('utm_' + k); if (v) utm[k] = v; });
+    if (!Object.keys(utm).length) {
+      const saved = sessionStorage.getItem('graal_utm');
+      if (saved) Object.assign(utm, JSON.parse(saved));
+    } else {
+      sessionStorage.setItem('graal_utm', JSON.stringify(utm));
+    }
+  } catch (e) { /* приватный режим — работаем без UTM */ }
+  const utmText = () => Object.entries(utm).map(([k, v]) => `${k}=${v}`).join(', ');
+
+  /* ---------- Цены «от» на статичных карточках ---------- */
+  const fillPrices = (root = document) => {
+    $$('[data-price-from]', root).forEach((el) => {
+      if (el.dataset.priceFilled) return;
+      const holder = el.dataset.cat ? el : el.closest('[data-cat]');
+      const cat = holder?.dataset.cat || '';
+      el.textContent = priceLabel({ category: cat, priceNote: el.textContent.trim() });
+      el.dataset.priceFilled = '1';
+    });
+  };
+
   /* ---------- Ленивая загрузка данных (каталог 641 КБ не грузим на каждой странице) ---------- */
   const loadScript = (src) => {
     if (document.querySelector(`script[src="${src}"]`)) return Promise.resolve();
@@ -100,7 +173,7 @@
     $('#quickImg').alt = p.images[0].alt;
     $('#quickCode').textContent = p.code;
     $('#quickTitle').textContent = modelTitle(p);
-    $('#quickMeta').textContent = `${p.term} · ${p.priceNote}`;
+    $('#quickMeta').textContent = `${p.term} · ${priceLabel(p)}`;
     $('#quickList').innerHTML = p.includes.map((x) => `<li>${esc(x)}</li>`).join('');
     $('#quickOpen').href = BASE + 'models/' + p.id + '/';
     $('#quickRequest').dataset.product = p.code;
@@ -129,6 +202,7 @@
     const box = $('#quizResults');
     if (box) box.innerHTML = picks.map(cardHTML).join('');
     showQuizStep(4);
+    goal('quiz_gotovo');
   };
 
   /* ---------- Сравнение моделей ---------- */
@@ -162,7 +236,7 @@
       <div class="mcard__body">
         <h3 class="mcard__title"><a href="${esc(BASE)}models/${esc(p.id)}/">${esc(modelTitle(p))}</a></h3>
         <div class="mcard__foot">
-          <span class="mcard__price">${esc(p.priceNote)}</span>
+          <span class="mcard__price" data-price-from>${esc(priceLabel(p))}</span>
           <button type="button" class="mcard__compare" data-compare="${esc(p.id)}" aria-pressed="${compare.includes(p.id)}">≡ Сравнить</button>
         </div>
       </div>
@@ -184,7 +258,7 @@
     let list = (catalog?.products || []).slice();
     if (catState.cat !== 'all') list = list.filter((p) => p.category === catState.cat);
     const q = catState.q.trim().toLowerCase();
-    if (q) list = list.filter((p) => [p.code, modelTitle(p), p.priceNote].join(' ').toLowerCase().includes(q));
+    if (q) list = list.filter((p) => [p.code, modelTitle(p), priceLabel(p)].join(' ').toLowerCase().includes(q));
     return list;
   }
   function renderCatalog(reset = false) {
@@ -209,7 +283,9 @@
   }
 
   /* ---------- Подстановка модели в форму ---------- */
+  let lastProduct = '';
   const setProduct = (code) => {
+    lastProduct = code || '';
     const field = $('#f-comment') || $('form textarea');
     if (field) field.value = `Интересует модель ${code}. Подскажите стоимость и сроки.`;
     closeModals();
@@ -224,6 +300,15 @@
     if (e.target.closest('[data-modal-close]') || e.target.classList.contains('modal')) closeModals();
     const trigger = e.target.closest('[data-modal]');
     if (trigger && !e.target.closest('[data-quick-view]')) openModal('modal-' + trigger.dataset.modal);
+
+    // Цели Метрики: клики по контактам
+    const contact = e.target.closest('a[href^="tel:"], a[href*="max.ru"], a[href*="vk.com"]');
+    if (contact) {
+      const href = contact.getAttribute('href') || '';
+      if (href.startsWith('tel:')) goal('zvonok');
+      else if (href.includes('max.ru')) goal('max');
+      else goal('vk');
+    }
 
     // Быстрый просмотр
     const q = e.target.closest('[data-quick-view]');
@@ -240,7 +325,7 @@
 
     // Подбор модели (квиз)
     const quizOpen = e.target.closest('[data-quiz-open]');
-    if (quizOpen) { quiz = { purpose:'', kind:'', mood:'' }; showQuizStep(1); openModal('modalQuiz'); return; }
+    if (quizOpen) { quiz = { purpose:'', kind:'', mood:'' }; showQuizStep(1); openModal('modalQuiz'); goal('quiz_start'); return; }
     const quizOpt = e.target.closest('[data-quiz-opt]');
     if (quizOpt) {
       const step = Number(quizOpt.closest('[data-quiz-step]').dataset.quizStep);
@@ -349,17 +434,44 @@
         name: nameVal, phone: '+7' + digits, phone_digits: digits,
         location: form.querySelector('[name="location"]')?.value || '',
         comment: (comment?.value || '').trim(),
+        product: form.dataset.product || lastProduct || '',
+        page: location.href,
+        source: utmText(),
+        referrer: document.referrer || '',
         _subject: 'Заявка с сайта «ГраалЬ»',
       };
-      const endpoint = form.dataset.endpoint || 'https://formsubmit.co/ajax/' + 'Ravrilov.mixail2015@mail.ru';
-      try {
-        const res = await fetch(endpoint, {
+      const endpoint = form.dataset.endpoint || FORMS_ENDPOINT;
+      const post = async (url) => {
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        // send.php сообщает ok=false, если заявка не попала ни в лог, ни в письмо
+        try {
+          const body = await res.json();
+          if (body && body.ok === false) throw new Error('rejected');
+        } catch (e) {
+          if (e.message === 'rejected') throw e;
+          // ответ не JSON (FormSubmit) — считаем, что заявка принята
+        }
+        return res;
+      };
+      goal('zayavka_otpravlena');
+      try {
+        let res;
+        try {
+          res = await post(endpoint);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        } catch (primary) {
+          // Свой send.php недоступен (ещё не выложен или хостинг без PHP) —
+          // дублируем заявку на FormSubmit, чтобы она точно дошла.
+          res = await post(FORMS_ENDPOINT_FALLBACK);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+        }
         show('Спасибо! Заявка отправлена — мы скоро перезвоним и рассчитаем стоимость.', true);
+        goal('zayavka_prinyata');
         form.reset();
         err(name, ''); err(phone, '');
       } catch {
@@ -478,4 +590,7 @@
     if (link && tab.dataset.mapLink) link.href = tab.dataset.mapLink;
     if (frame) frame.title = 'Карта: ' + (tab.dataset.mapCaption || tab.textContent.trim());
   }));
+
+  /* ---------- Воронка: цены «от» на статичных карточках ---------- */
+  fillPrices();
 })();
