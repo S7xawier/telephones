@@ -245,12 +245,6 @@ ul{margin:0;padding:0;list-style:none}
 .quick__list li{padding:7px 0 7px 20px;position:relative;border-bottom:1px solid var(--line);font-size:13.5px}
 .quick__list li::before{content:'◆';position:absolute;left:0;top:9px;font-size:7px;color:var(--gold)}
 .quick__actions{display:flex;gap:10px;flex-wrap:wrap}
-.quiz__step{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
-.quiz__opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
-.quiz__opt{padding:16px;border:1px solid var(--line);background:var(--white);text-align:left;font-size:14px;font-weight:600;transition:all .2s}
-.quiz__opt:hover,.quiz__opt.is-selected{border-color:var(--gold);background:rgba(129,92,36,.08)}
-.quiz__results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.quiz__results .mcard__media{aspect-ratio:3/4}
 
 /* Лайтбокс */
 .lightbox{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;background:rgba(10,12,14,.94);padding:56px 20px}
@@ -315,7 +309,9 @@ ul{margin:0;padding:0;list-style:none}
 /* Контакты и форма */
 .contacts{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
 .contact-cards{display:flex;flex-direction:column;gap:14px}
-.contact-cards>.contact-card{flex-grow:1}
+.contact-cards>.contact-card{min-width:0;flex-grow:1}
+.map-block{grid-column:1/-1;grid-row:2;min-width:0}
+.map-block .map-tabs{margin-top:0}
 .contact-card{border:1px solid var(--line);background:var(--white);overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 .contact-card--photo{display:grid;grid-template-columns:176px minmax(0,1fr);gap:20px;align-items:center;padding:14px}
 .contact-card__media{aspect-ratio:4/3;overflow:hidden;background:var(--paper-2)}
@@ -327,15 +323,19 @@ ul{margin:0;padding:0;list-style:none}
 .contact-card h3{font-size:24px;margin-bottom:4px}
 .contact-card p{font-size:13.5px;color:var(--muted)}
 .contact-card__links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13.5px;font-weight:600}
-.request-card{padding:clamp(24px,3.5vw,40px);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);height:100%;display:flex;flex-direction:column}
-.request-card h3{font-size:32px;margin-bottom:8px}
+.request-card{padding:clamp(18px,2.5vw,28px);background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);height:auto;align-self:stretch;display:flex;flex-direction:column}
+.request-card h3{font-size:26px;margin-bottom:6px}
 .request-card form{flex:1;display:flex;flex-direction:column}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(92px,1fr);gap:14px;margin:22px 0 16px;flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:12px;margin:14px 0 12px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field--full{grid-column:1/-1}
+.request-card .field--full{grid-column:auto}
+.request-card .form-grid,.request-card .field textarea{flex:none}
+.request-card .consent{margin-top:auto}
+.request-card .field textarea{height:76px}
 .field label{font-size:12.5px;font-weight:700;color:var(--ink)}
 .field input,.field select,.field textarea{width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);font-size:14px;color:var(--ink)}
-.field textarea{min-height:92px;resize:vertical;flex:1}
+.field textarea{min-height:76px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:var(--white);outline:none;box-shadow:0 0 0 3px rgba(129,92,36,.12)}
 .field__err{font-size:12px;color:var(--red);min-height:0}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:0 0 18px}
@@ -400,6 +400,33 @@ ul{margin:0;padding:0;list-style:none}
 .compare-tray__item{background:rgba(255,255,255,.1);padding:5px 9px;font-size:12px;display:flex;align-items:center;gap:6px}
 .compare-tray__item button{border:0;background:none;color:#d9b77c;font-size:15px;padding:0}
 
+/* Утилиты вместо инлайн-стилей (было 6 424 style="" на 459 страницах) */
+.form-note{color:var(--muted);font-size:14px}
+.footer-desc{font-size:13.5px;max-width:34ch}
+.quick-meta{font-size:13px;color:var(--gold);font-weight:700}
+.modal-title{font-size:34px;margin-bottom:8px}
+.modal-note{margin-top:18px;font-size:13px;color:var(--muted)}
+.mt-6{margin-top:6px}
+.mt-26{margin-top:26px}
+.mt-28{margin-top:28px}
+.compare-title{font-size:34px;margin-bottom:20px}
+.compare-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.compare-item__img{aspect-ratio:3/4;object-fit:contain;background:#efeae0;padding:10px;width:100%}
+.compare-item__title{margin:10px 0 6px;font-size:20px}
+.mb-20{margin-bottom:20px}
+.model-note{font-size:13px;color:var(--muted)}
+.eyebrow--light{color:var(--gold-light)}
+.center-cta{text-align:center;margin-top:30px}
+.center-cta--lg{text-align:center;margin-top:34px}
+.spec-cell{padding:14px 18px;border-bottom:1px solid #ded7ca}
+.spec-cell--right{text-align:right;font-weight:700}
+.actions-row{display:flex;gap:12px;flex-wrap:wrap}
+.catalog-bar__title{font-size:clamp(24px,2.4vw,34px);margin:0}
+.link-arrow--reset{border:0;background:none}
+.empty-note{color:var(--muted);margin:10px 0 18px}
+.price-table{width:100%;border-collapse:collapse;background:#fffefa;border:1px solid #ded7ca}
+.muted{color:var(--muted)}
+
 /* Адаптив */
 @media (max-width:1100px){
   .card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -431,6 +458,10 @@ ul{margin:0;padding:0;list-style:none}
   .promo-actions{gap:16px 24px}
   .contact-card--photo{grid-template-columns:200px minmax(0,1fr)}
   .contacts{grid-template-columns:1fr}
+  .map-block{grid-column:1/-1;grid-row:auto}
+  .request-card{align-self:start}
+  .request-card form{flex:none}
+  .request-card .consent{margin-top:0}
   .model-layout{grid-template-columns:1fr;gap:28px}
   .model-stage{max-height:520px}
   .pdf-band{grid-template-columns:1fr}
@@ -450,10 +481,10 @@ ul{margin:0;padding:0;list-style:none}
   .carousel__nav{display:none}
   .steps,.tiles-grid{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
+  .request-card .field--full{grid-column:1/-1}
   .quick,.category-hero{grid-template-columns:1fr}
   .quick__img{max-height:320px}
-  .quiz__results{grid-template-columns:repeat(2,1fr)}
-  .model-specs{grid-template-columns:1fr 1fr}
+    .model-specs{grid-template-columns:1fr 1fr}
   .footer-grid{grid-template-columns:1fr}
   .footer-bottom{padding-bottom:76px}
   .mobile-bar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--paper);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
@@ -461,6 +492,7 @@ ul{margin:0;padding:0;list-style:none}
   .mobile-bar a:last-child{border-right:0;background:var(--gold);color:#fff}
   .mobile-bar a span:first-child{font-size:17px;line-height:1}
   .compare-tray{bottom:76px}
+  .compare-grid{grid-template-columns:1fr}
   .modal__body{padding:22px 18px}
   .pdf-band{padding:22px}
   .faq-item summary{font-size:19px;padding:16px 46px 16px 16px}

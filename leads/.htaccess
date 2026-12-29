@@ -1,0 +1,17 @@
+# Заявки с сайта — только для владельца, из браузера закрыто.
+# Файл leads.jsonl читается через FTP / файловый менеджер хостинга.
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+# На случай если .htaccess в подпапке не сработал — отдаём 403 напрямую.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [F,L]
+</IfModule>

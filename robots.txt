@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /privacy.html
+Disallow: /leads/
+Disallow: /send.php
 Sitemap: https://xn--33-6kcan4c6a7g.xn--p1ai/sitemap.xml

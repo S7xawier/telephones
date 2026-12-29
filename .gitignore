@@ -1,2 +1,5 @@
 node_modules/
 .DS_Store
+
+# Заявки с сайта — только на хостинге, в git не попадают
+leads/*.jsonl
